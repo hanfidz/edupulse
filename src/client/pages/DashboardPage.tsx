@@ -9,9 +9,12 @@ import {
   Bell,
   Clock,
   TrendingUp,
+  Flame,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { apiFetch, formatMoney } from '../lib/api';
+import { ProgressRing, SkeletonCard, EmptyState } from '../components/ui';
 
 interface AssignmentItem {
   id: string;
@@ -39,13 +42,23 @@ interface FinanceOverview {
   daily_safe_to_spend_sen: number;
 }
 
+interface TransactionItem {
+  transaction_type: string;
+  category: string;
+  amount_sen: number;
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
+  const { prefs } = useTheme();
+  const [loading, setLoading] = useState(true);
   const [subjectsCount, setSubjectsCount] = useState(0);
   const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
   const [todayClasses, setTodayClasses] = useState<TimetableItem[]>([]);
   const [finance, setFinance] = useState<FinanceOverview | null>(null);
   const [attendanceAvg, setAttendanceAvg] = useState<number>(100);
+  const [streak, setStreak] = useState(0);
+  const [categorySpend, setCategorySpend] = useState<{ category: string; amount_sen: number }[]>([]);
 
   useEffect(() => {
     const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
@@ -63,11 +76,30 @@ export function DashboardPage() {
           setAttendanceAvg(Math.round(avg * 10) / 10);
         }
       }),
-    ]).catch(() => {});
+      apiFetch<{ streak: number }>('/api/study/sessions').then((r) => setStreak(r.streak)).catch(() => {}),
+      apiFetch<{ transactions: TransactionItem[] }>('/api/finance/transactions')
+        .then((r) => {
+          const map: Record<string, number> = {};
+          for (const t of r.transactions) {
+            if (t.transaction_type === 'expense') {
+              map[t.category] = (map[t.category] || 0) + t.amount_sen;
+            }
+          }
+          const sorted = Object.entries(map)
+            .map(([category, amount_sen]) => ({ category, amount_sen }))
+            .sort((a, b) => b.amount_sen - a.amount_sen)
+            .slice(0, 5);
+          setCategorySpend(sorted);
+        })
+        .catch(() => {}),
+    ])
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const upcoming = assignments.filter((a) => a.status !== 'Completed').slice(0, 5);
   const completedCount = assignments.filter((a) => a.status === 'Completed').length;
+  const assignmentPct = assignments.length > 0 ? Math.round((completedCount / assignments.length) * 100) : 100;
   const currency = user?.currency || 'MYR';
   const todayFormatted = new Date().toLocaleDateString('en-MY', {
     weekday: 'long',
@@ -76,8 +108,10 @@ export function DashboardPage() {
     day: 'numeric',
   });
 
+  const maxCategorySpend = categorySpend.length > 0 ? categorySpend[0].amount_sen : 1;
+
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
           <h1 className="page-title">Welcome back, {user?.full_name}</h1>
@@ -85,79 +119,92 @@ export function DashboardPage() {
             {todayFormatted} &middot; {user?.current_semester || 'Current Semester'}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <span className="badge badge-sky" style={{ padding: '0.4rem 0.75rem' }}>
+            <Flame size={14} color="var(--accent-amber)" /> {streak}d Streak
+          </span>
           <Link to="/assignments" className="btn btn-primary btn-sm">
             <Plus size={16} /> Add Assignment
           </Link>
           <Link to="/transactions" className="btn btn-secondary btn-sm">
             <Plus size={16} /> Add Transaction
           </Link>
-          <Link to="/academics" className="btn btn-outline btn-sm">
-            <Plus size={16} /> Add Subject
-          </Link>
         </div>
       </div>
 
       {/* Top Overview Cards */}
-      <div className="grid grid-4" style={{ marginBottom: '1.5rem' }}>
-        <div className="card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <BookOpen size={15} color="var(--teal)" /> Total Subjects
-          </div>
-          <div className="stat-value">{subjectsCount}</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Attendance: {attendanceAvg}%
-          </div>
+      {loading ? (
+        <div className="grid grid-4" style={{ marginBottom: '1.5rem' }}>
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
         </div>
+      ) : (
+        <div className="grid grid-4" style={{ marginBottom: '1.5rem' }}>
+          <div className="card card-interactive" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <BookOpen size={15} color="var(--teal)" /> Subjects
+              </div>
+              <div className="stat-value">{subjectsCount}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Attendance</div>
+            </div>
+            <ProgressRing percentage={attendanceAvg} size={58} color="var(--accent-mint)" />
+          </div>
 
-        <div className="card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <CheckSquare size={15} color="var(--teal)" /> Assignments
+          <div className="card card-interactive" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <CheckSquare size={15} color="var(--teal)" /> Assignments
+              </div>
+              <div className="stat-value">{upcoming.length} Due</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{completedCount} completed</div>
+            </div>
+            <ProgressRing percentage={assignmentPct} size={58} color="var(--accent-lavender)" />
           </div>
-          <div className="stat-value">{upcoming.length} Upcoming</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            {completedCount} completed
-          </div>
-        </div>
 
-        <div className="card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Wallet size={15} color="var(--teal)" /> Total Balance
+          <div className="card card-interactive">
+            <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Wallet size={15} color="var(--teal)" /> Total Balance
+            </div>
+            <div className="stat-value">
+              {finance ? formatMoney(finance.total_balance_sen, currency) : '—'}
+            </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              Reserved: {finance ? formatMoney(finance.reserved_savings_sen, currency) : '—'}
+            </div>
           </div>
-          <div className="stat-value">
-            {finance ? formatMoney(finance.total_balance_sen, currency) : '—'}
-          </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Reserved: {finance ? formatMoney(finance.reserved_savings_sen, currency) : '—'}
-          </div>
-        </div>
 
-        <div className="card" style={{ backgroundColor: 'var(--sky-light)', borderColor: 'var(--sky)' }}>
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--navy)' }}>
-            <TrendingUp size={15} color="var(--teal)" /> Daily Safe-to-Spend
-          </div>
-          <div className="stat-value">
-            {finance ? formatMoney(finance.daily_safe_to_spend_sen, currency) : '—'}
-          </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--navy)' }}>
-            Recommended today
+          <div className="card card-interactive" style={{ backgroundColor: 'var(--sky-light)', borderColor: 'var(--sky)' }}>
+            <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--navy)' }}>
+              <TrendingUp size={15} color="var(--teal)" /> Daily Safe-to-Spend
+            </div>
+            <div className="stat-value">
+              {finance ? formatMoney(finance.daily_safe_to_spend_sen, currency) : '—'}
+            </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--teal)', fontWeight: 600 }}>
+              Recommended today
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Content Grid */}
-      <div className="grid grid-2">
+      <div className="grid grid-2" style={{ marginBottom: '1.5rem' }}>
         <div className="card">
           <div className="card-title">
             <span>Upcoming Deadlines</span>
-            <Link to="/assignments" style={{ fontSize: '0.8rem', color: 'var(--teal)' }}>
+            <Link to="/assignments" style={{ fontSize: '0.82rem', color: 'var(--teal)' }}>
               View all
             </Link>
           </div>
           {upcoming.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              No upcoming assignments. You&apos;re all caught up!
-            </p>
+            <EmptyState
+              icon={CheckSquare}
+              title="All caught up!"
+              description="No upcoming assignments due right now."
+            />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               {upcoming.map((a) => (
@@ -167,13 +214,13 @@ export function DashboardPage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '0.65rem',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--beige)',
+                    padding: '0.7rem 0.85rem',
+                    borderRadius: '10px',
+                    backgroundColor: 'var(--bg-subtle)',
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy)' }}>{a.title}</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{a.title}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       {a.subject_name || 'General'} &middot; Due {a.due_date}
                     </div>
@@ -198,14 +245,16 @@ export function DashboardPage() {
         <div className="card">
           <div className="card-title">
             <span>Today&apos;s Classes</span>
-            <Link to="/timetable" style={{ fontSize: '0.8rem', color: 'var(--teal)' }}>
+            <Link to="/timetable" style={{ fontSize: '0.82rem', color: 'var(--teal)' }}>
               Full timetable
             </Link>
           </div>
           {todayClasses.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              No classes scheduled for today.
-            </p>
+            <EmptyState
+              icon={Calendar}
+              title="No classes today"
+              description="Enjoy your free day or use the Study Timer!"
+            />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               {todayClasses.map((c) => (
@@ -215,20 +264,18 @@ export function DashboardPage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '0.65rem',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--beige)',
+                    padding: '0.7rem 0.85rem',
+                    borderRadius: '10px',
+                    backgroundColor: 'var(--bg-subtle)',
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy)' }}>
-                      {c.subject_name}
-                    </div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{c.subject_name}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       {c.location || 'No location'}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 500, color: 'var(--teal)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--teal)' }}>
                     <Clock size={14} />
                     {c.start_time} – {c.end_time}
                   </div>
@@ -237,15 +284,50 @@ export function DashboardPage() {
             </div>
           )}
 
-          <div style={{ marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid var(--border)', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <Link to="/timetable" className="btn btn-outline btn-sm">
-              <Calendar size={15} /> View Timetable
+          <div style={{ marginTop: '1.1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border)', display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <Link to="/study" className="btn btn-outline btn-sm">
+              <Clock size={15} /> Study Timer
             </Link>
             <Link to="/notifications" className="btn btn-outline btn-sm">
               <Bell size={15} /> Notifications
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Spending by Category Chart */}
+      <div className="card">
+        <div className="card-title">
+          <span>Spending by Category</span>
+          <Link to="/transactions" style={{ fontSize: '0.82rem', color: 'var(--teal)' }}>
+            Manage transactions
+          </Link>
+        </div>
+        {categorySpend.length === 0 ? (
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            No expenses recorded yet. Add an expense in Transactions to see your category breakdown.
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {categorySpend.map((item) => {
+              const barColor = prefs.finance_colors[item.category] || 'var(--teal)';
+              const widthPct = Math.max(6, Math.round((item.amount_sen / maxCategorySpend) * 100));
+              return (
+                <div key={item.category}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', marginBottom: 4 }}>
+                    <span style={{ fontWeight: 600 }}>{item.category}</span>
+                    <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                      {formatMoney(item.amount_sen, currency)}
+                    </span>
+                  </div>
+                  <div className="progress-track">
+                    <div className="progress-fill" style={{ width: `${widthPct}%`, backgroundColor: barColor }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

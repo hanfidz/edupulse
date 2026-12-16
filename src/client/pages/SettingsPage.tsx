@@ -1,9 +1,23 @@
 import React, { useState } from 'react';
+import { Palette, RotateCcw, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { ColorPicker } from '../components/ui';
 import { apiFetch } from '../lib/api';
+
+const FINANCE_CATEGORIES = [
+  'Food',
+  'Transportation',
+  'Study materials',
+  'Shopping',
+  'Bills',
+  'Accommodation',
+  'Savings',
+];
 
 export function SettingsPage() {
   const { user, refreshUser, logout } = useAuth();
+  const { prefs, updatePrefs, resetPrefs, toggleTheme } = useTheme();
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [institution, setInstitution] = useState(user?.institution || '');
   const [programme, setProgramme] = useState(user?.programme || '');
@@ -52,18 +66,28 @@ export function SettingsPage() {
     await logout();
   };
 
+  const updateFinanceColor = async (category: string, hex: string) => {
+    await updatePrefs({
+      finance_colors: {
+        ...prefs.finance_colors,
+        [category]: hex,
+      },
+    });
+    setMsg(`Updated colour for ${category}.`);
+  };
+
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
           <h1 className="page-title">Profile &amp; Settings</h1>
-          <p className="page-subtitle">Manage your academic profile, recovery code, and data export.</p>
+          <p className="page-subtitle">Manage your academic profile, appearance, category colours, and data.</p>
         </div>
       </div>
 
       {msg && <div className="alert alert-success">{msg}</div>}
 
-      <div className="grid grid-2" style={{ alignItems: 'start' }}>
+      <div className="grid grid-2" style={{ alignItems: 'start', marginBottom: '1.5rem' }}>
         <div className="card">
           <h2 className="card-title">Personal Information</h2>
           <form onSubmit={saveProfile}>
@@ -98,6 +122,51 @@ export function SettingsPage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="card">
+            <h2 className="card-title">
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Palette size={18} color="var(--teal)" /> Appearance &amp; Personalisation
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={async () => {
+                  await resetPrefs();
+                  setMsg('Appearance preferences reset to default.');
+                }}
+              >
+                <RotateCcw size={14} /> Reset
+              </button>
+            </h2>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', borderRadius: 10, backgroundColor: 'var(--bg-subtle)', marginBottom: '1rem' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Theme Mode</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  Currently using {prefs.theme_mode === 'light' ? 'Light' : 'Dark'} mode
+                </div>
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={toggleTheme}>
+                {prefs.theme_mode === 'light' ? <><Moon size={15} /> Dark Mode</> : <><Sun size={15} /> Light Mode</>}
+              </button>
+            </div>
+
+            <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.6rem' }}>
+              Finance Category Colours (Persisted to D1)
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {FINANCE_CATEGORIES.map((cat) => (
+                <div key={cat} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.85rem' }}>{cat}</span>
+                  <ColorPicker
+                    value={prefs.finance_colors[cat] || '#567C8B'}
+                    onChange={(hex) => updateFinanceColor(cat, hex)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="card">
             <h2 className="card-title">Password Recovery Code</h2>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>

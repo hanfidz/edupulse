@@ -18,12 +18,16 @@ import {
   Users,
   Activity,
   Timer,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { apiFetch } from '../lib/api';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
+  const { prefs, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -147,6 +151,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="topbar-right">
+            <button
+              onClick={toggleTheme}
+              className="btn btn-outline btn-sm"
+              aria-label="Toggle light or dark theme"
+              title={prefs.theme_mode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              style={{ padding: '0.4rem 0.55rem' }}
+            >
+              {prefs.theme_mode === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
             {user?.role === 'student' && (
               <NavLink to="/notifications" style={{ position: 'relative', display: 'inline-flex', color: 'var(--navy)' }}>
                 <Bell size={20} />
