@@ -14,9 +14,11 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage, Lang } from '../context/LanguageContext';
 
 export function LandingPage() {
   const { user } = useAuth();
+  const { lang, setLang, t } = useLanguage();
 
   const features = [
     {
@@ -99,23 +101,34 @@ export function LandingPage() {
           </a>
 
           <nav style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', fontSize: '0.92rem', fontWeight: 500 }}>
-            <a href="#home" style={{ color: 'var(--navy)' }}>Home</a>
-            <a href="#features" style={{ color: 'var(--navy)' }}>Features</a>
-            <a href="#about" style={{ color: 'var(--navy)' }}>About</a>
+            <a href="#home" style={{ color: 'var(--navy)' }}>{t('nav.home')}</a>
+            <a href="#features" style={{ color: 'var(--navy)' }}>{t('nav.features')}</a>
+            <a href="#about" style={{ color: 'var(--navy)' }}>{t('nav.about')}</a>
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <select
+              className="form-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              aria-label="Select language"
+              style={{ width: 'auto', padding: '0.32rem 0.6rem', fontSize: '0.8rem' }}
+            >
+              <option value="en">EN</option>
+              <option value="ms">BM</option>
+              <option value="ar">AR</option>
+            </select>
             {user ? (
               <Link to={user.role === 'admin' ? '/admin' : '/dashboard'} className="btn btn-primary btn-sm">
-                Go to Dashboard <ArrowRight size={15} />
+                {t('nav.dashboard')} <ArrowRight size={15} />
               </Link>
             ) : (
               <>
                 <Link to="/login" className="btn btn-outline btn-sm">
-                  Login
+                  {t('nav.login')}
                 </Link>
                 <Link to="/register" className="btn btn-primary btn-sm">
-                  Get Started
+                  {t('nav.getStarted')}
                 </Link>
               </>
             )}
@@ -141,7 +154,7 @@ export function LandingPage() {
                 marginBottom: '1rem',
               }}
             >
-              <Sparkles size={14} color="var(--teal)" /> Study Smart. Stay Organized. Spend Wisely.
+              <Sparkles size={14} color="var(--teal)" /> {t('hero.badge')}
             </div>
             <h1
               style={{
@@ -153,18 +166,17 @@ export function LandingPage() {
                 marginBottom: '1rem',
               }}
             >
-              Your Academic Life &amp; Student Finances, Finally in One Place.
+              {t('hero.title')}
             </h1>
             <p style={{ fontSize: '1.05rem', color: 'var(--text-muted)', marginBottom: '1.75rem', maxWidth: 540 }}>
-              EduPulse helps university and college students track subjects, deadlines, timetables, attendance,
-              Pomodoro study sessions, and daily safe-to-spend budgets without clutter.
+              {t('hero.subtitle')}
             </p>
             <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
               <Link to="/register" className="btn btn-primary" style={{ padding: '0.75rem 1.4rem' }}>
-                Get Started Free <ArrowRight size={17} />
+                {t('hero.ctaPrimary')} <ArrowRight size={17} />
               </Link>
               <Link to="/login" className="btn btn-outline" style={{ padding: '0.75rem 1.4rem', backgroundColor: 'var(--white)' }}>
-                Sign In to Account
+                {t('hero.ctaSecondary')}
               </Link>
             </div>
           </div>

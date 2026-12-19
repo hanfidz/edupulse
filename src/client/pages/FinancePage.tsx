@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, TrendingUp } from 'lucide-react';
+import { Plus, Trash2, TrendingUp, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { apiFetch, formatMoney, toSen } from '../lib/api';
 
 interface Overview {
@@ -24,6 +25,7 @@ interface Account {
 
 export function FinancePage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const currency = user?.currency || 'MYR';
   const [overview, setOverview] = useState<Overview | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -31,6 +33,8 @@ export function FinancePage() {
   const [accType, setAccType] = useState('Bank account');
   const [accBalance, setAccBalance] = useState('');
   const [fixedExpenses, setFixedExpenses] = useState('');
+  const [quickAllowance, setQuickAllowance] = useState('');
+  const [msg, setMsg] = useState('');
 
   const load = async () => {
     const [ov, acc] = await Promise.all([
@@ -45,6 +49,36 @@ export function FinancePage() {
   useEffect(() => {
     load().catch(() => {});
   }, []);
+
+  const addQuickAllowance = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amountSen = toSen(quickAllowance);
+    if (amountSen <= 0) return;
+
+    let targetAccountId = accounts[0]?.id;
+    if (!targetAccountId) {
+      const created = await apiFetch<{ id: string }>('/api/finance/accounts', {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Pocket Money / Elaun', account_type: 'Cash', balance_sen: 0 }),
+      });
+      targetAccountId = created.id;
+    }
+
+    await apiFetch('/api/finance/transactions', {
+      method: 'POST',
+      body: JSON.stringify({
+        account_id: targetAccountId,
+        transaction_type: 'income',
+        category: 'Allowance',
+        amount_sen: amountSen,
+        transaction_date: new Date().toISOString().slice(0, 10),
+        description: 'Monthly Allowance / Pocket Money',
+      }),
+    });
+    setQuickAllowance('');
+    setMsg('Allowance added! Your daily safe-to-spend has been updated.');
+    load();
+  };
 
   const addAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,61 +101,102 @@ export function FinancePage() {
       method: 'PUT',
       body: JSON.stringify({ upcoming_fixed_expenses_sen: toSen(fixedExpenses || '0') }),
     });
+    setMsg('Fixed bills updated.');
     load();
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Personal Finance &amp; Safe-to-Spend</h1>
-          <p className="page-subtitle">Monitor balances, monthly cash flow, and your daily safe-to-spend budget.</p>
+          <h1 className="page-title">{t('fin.title')}</h1>
+          <p className="page-subtitle">{t('fin.subtitle')}</p>
         </div>
       </div>
+
+      {msg && <div className="alert alert-success">{msg}</div>}
 
       {overview && (
         <>
           {overview.remaining_spendable_sen <= 0 && (
             <div className="alert alert-warning">
-              Your remaining spendable funds are {formatMoney(overview.remaining_spendable_sen, currency)}. Daily Safe-to-Spend is set to {formatMoney(0, currency)}.
+              {t('fin.safeDaily')}: {formatMoney(0, currency)}
             </div>
           )}
 
+          {/* Hero Daily Safe-to-Spend + Quick Allowance */}
+          <div className="grid grid-2" style={{ marginBottom: '1.5rem' }}>
+            <div
+              className="card card-interactive"
+              style={{
+                backgroundColor: 'var(--sky-light)',
+                borderColor: 'var(--sky)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+              }}
+            >
+              <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--navy)', fontWeight: 600 }}>
+                <TrendingUp size={17} color="var(--teal)" /> {t('fin.safeDaily')}
+              </div>
+              <div style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--navy)', fontFamily: 'Outfit, sans-serif', fontVariantNumeric: 'tabular-nums' }}>
+                {formatMoney(overview.daily_safe_to_spend_sen, currency)}{' '}
+                <span style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--teal)' }}>/ {t('fin.perDay')}</span>
+              </div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--navy)', marginTop: '0.35rem' }}>
+                {overview.remaining_days} {t('fin.daysLeft')} &middot; {t('fin.spentToday')}:{' '}
+                <strong>{formatMoney(overview.spent_today_sen, currency)}</strong>
+              </div>
+            </div>
+
+            <div className="card">
+              <h2 className="card-title" style={{ marginBottom: '0.5rem' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <Wallet size={18} color="var(--teal)" /> {t('fin.quickAllowance')}
+                </span>
+              </h2>
+              <form onSubmit={addQuickAllowance} style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginTop: '0.75rem' }}>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  className="form-input"
+                  style={{ flex: 1, minWidth: 160 }}
+                  value={quickAllowance}
+                  onChange={(e) => setQuickAllowance(e.target.value)}
+                  placeholder={t('fin.allowancePlaceholder')}
+                  required
+                />
+                <button type="submit" className="btn btn-primary">
+                  <Plus size={16} /> {t('fin.addAllowanceBtn')}
+                </button>
+              </form>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
+                {t('fin.formulaNote')}
+              </p>
+            </div>
+          </div>
+
           <div className="grid grid-4" style={{ marginBottom: '1.5rem' }}>
-            <div className="card" style={{ backgroundColor: 'var(--sky-light)', borderColor: 'var(--sky)' }}>
-              <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--navy)' }}>
-                <TrendingUp size={15} color="var(--teal)" /> Daily Safe-to-Spend
-              </div>
-              <div className="stat-value">{formatMoney(overview.daily_safe_to_spend_sen, currency)}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--navy)' }}>
-                {overview.remaining_days} days left &middot; Spent today: {formatMoney(overview.spent_today_sen, currency)}
-              </div>
-            </div>
-
             <div className="card">
-              <div className="stat-label">Total Current Balance</div>
+              <div className="stat-label">{t('fin.totalBalance')}</div>
               <div className="stat-value">{formatMoney(overview.total_balance_sen, currency)}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Spendable: {formatMoney(Math.max(0, overview.remaining_spendable_sen), currency)}
-              </div>
             </div>
-
             <div className="card">
-              <div className="stat-label">Monthly Income</div>
+              <div className="stat-label">{t('fin.monthlyIncome')}</div>
               <div className="stat-value" style={{ color: 'var(--success)' }}>
                 {formatMoney(overview.monthly_income_sen, currency)}
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>This month</div>
             </div>
-
             <div className="card">
-              <div className="stat-label">Monthly Expenses</div>
+              <div className="stat-label">{t('fin.monthlyExpense')}</div>
               <div className="stat-value" style={{ color: 'var(--danger)' }}>
                 {formatMoney(overview.monthly_expense_sen, currency)}
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Reserved savings: {formatMoney(overview.reserved_savings_sen, currency)}
-              </div>
+            </div>
+            <div className="card">
+              <div className="stat-label">{t('fin.reservedSavings')}</div>
+              <div className="stat-value">{formatMoney(overview.reserved_savings_sen, currency)}</div>
             </div>
           </div>
         </>
@@ -129,11 +204,11 @@ export function FinancePage() {
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="card">
-          <h2 className="card-title">Financial Accounts</h2>
+          <h2 className="card-title">{t('fin.accounts')}</h2>
           <form onSubmit={addAccount} style={{ marginBottom: '1.25rem' }}>
             <div className="grid grid-3">
               <div className="form-group">
-                <label className="form-label">Account Name</label>
+                <label className="form-label">Name</label>
                 <input className="form-input" value={accName} onChange={(e) => setAccName(e.target.value)} required placeholder="e.g. Maybank" />
               </div>
               <div className="form-group">
@@ -150,18 +225,18 @@ export function FinancePage() {
                 <input type="number" step="0.01" className="form-input" value={accBalance} onChange={(e) => setAccBalance(e.target.value)} required />
               </div>
             </div>
-            <button type="submit" className="btn btn-primary btn-sm"><Plus size={15} /> Add Account</button>
+            <button type="submit" className="btn btn-primary btn-sm"><Plus size={15} /> {t('fin.addAccount')}</button>
           </form>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {accounts.map((a) => (
-              <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.7rem', background: 'var(--beige)', borderRadius: 8 }}>
+              <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.7rem', background: 'var(--bg-subtle)', borderRadius: 10 }}>
                 <div>
                   <div style={{ fontWeight: 600 }}>{a.name}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{a.account_type}</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <span style={{ fontWeight: 700, color: 'var(--navy)' }}>{formatMoney(a.balance_sen, currency)}</span>
+                  <span style={{ fontWeight: 700 }}>{formatMoney(a.balance_sen, currency)}</span>
                   <button
                     className="btn btn-outline btn-sm"
                     onClick={async () => {
@@ -174,18 +249,14 @@ export function FinancePage() {
                 </div>
               </div>
             ))}
-            {accounts.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No accounts yet. Add one above.</p>}
           </div>
         </div>
 
         <div className="card">
-          <h2 className="card-title">Safe-to-Spend Settings</h2>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-            Formula: (Total Balances &minus; Reserved Savings &minus; Upcoming Fixed Expenses) &divide; Remaining Days in Month.
-          </p>
+          <h2 className="card-title">{t('fin.fixedExpenses')}</h2>
           <form onSubmit={updateFixedExpenses}>
             <div className="form-group">
-              <label className="form-label">Upcoming Fixed Expenses This Month ({currency})</label>
+              <label className="form-label">{t('fin.fixedExpenses')} ({currency})</label>
               <input
                 type="number"
                 step="0.01"
@@ -195,7 +266,7 @@ export function FinancePage() {
                 onChange={(e) => setFixedExpenses(e.target.value)}
               />
             </div>
-            <button type="submit" className="btn btn-primary">Update Fixed Expenses</button>
+            <button type="submit" className="btn btn-primary">Save</button>
           </form>
         </div>
       </div>

@@ -23,11 +23,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage, Lang } from '../context/LanguageContext';
 import { apiFetch } from '../lib/api';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const { prefs, toggleTheme } = useTheme();
+  const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -151,6 +153,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="topbar-right">
+            <select
+              className="form-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              aria-label="Select language"
+              style={{ width: 'auto', padding: '0.32rem 0.6rem', fontSize: '0.8rem' }}
+            >
+              <option value="en">EN</option>
+              <option value="ms">BM</option>
+              <option value="ar">AR</option>
+            </select>
             <button
               onClick={toggleTheme}
               className="btn btn-outline btn-sm"
