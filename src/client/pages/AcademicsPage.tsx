@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Trash2, Plus } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Semester {
   id: string;
@@ -33,12 +34,12 @@ interface AcademicRecord {
 }
 
 export function AcademicsPage() {
+  const { t } = useLanguage();
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [records, setRecords] = useState<AcademicRecord[]>([]);
   const [tab, setTab] = useState<'subjects' | 'semesters' | 'records'>('subjects');
 
-  // Forms
   const [semName, setSemName] = useState('');
   const [semYear, setSemYear] = useState('2026/2027');
   const [subName, setSubName] = useState('');
@@ -119,21 +120,21 @@ export function AcademicsPage() {
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Academic Tracker</h1>
-          <p className="page-subtitle">Organize semesters, subjects, and assessment records.</p>
+          <h1 className="page-title">{t('acad.title')}</h1>
+          <p className="page-subtitle">{t('acad.subtitle')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button className={`btn btn-sm ${tab === 'subjects' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab('subjects')}>
-            Subjects ({subjects.length})
+            {t('acad.tabSubjects')} ({subjects.length})
           </button>
           <button className={`btn btn-sm ${tab === 'records' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab('records')}>
-            Grades &amp; Marks ({records.length})
+            {t('acad.tabRecords')} ({records.length})
           </button>
           <button className={`btn btn-sm ${tab === 'semesters' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab('semesters')}>
-            Semesters ({semesters.length})
+            {t('acad.tabSemesters')} ({semesters.length})
           </button>
         </div>
       </div>
@@ -141,53 +142,53 @@ export function AcademicsPage() {
       {tab === 'subjects' && (
         <div className="grid grid-2">
           <div className="card">
-            <h2 className="card-title">Add Subject</h2>
+            <h2 className="card-title">{t('acad.addSubject')}</h2>
             <form onSubmit={addSubject}>
               <div className="form-group">
-                <label className="form-label">Subject Name</label>
+                <label className="form-label">{t('acad.subjectName')}</label>
                 <input className="form-input" value={subName} onChange={(e) => setSubName(e.target.value)} required placeholder="e.g. Data Structures" />
               </div>
               <div className="grid grid-2">
                 <div className="form-group">
-                  <label className="form-label">Subject Code</label>
+                  <label className="form-label">{t('acad.subjectCode')}</label>
                   <input className="form-input" value={subCode} onChange={(e) => setSubCode(e.target.value)} placeholder="e.g. CSC2103" />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Credit Hours</label>
+                  <label className="form-label">{t('acad.creditHours')}</label>
                   <input type="number" className="form-input" value={subCredits} onChange={(e) => setSubCredits(e.target.value)} min={1} max={12} />
                 </div>
               </div>
               <div className="grid grid-2">
                 <div className="form-group">
-                  <label className="form-label">Semester</label>
+                  <label className="form-label">{t('common.semester')}</label>
                   <select className="form-select" value={subSemId} onChange={(e) => setSubSemId(e.target.value)}>
-                    <option value="">None</option>
+                    <option value="">{t('common.none')}</option>
                     {semesters.map((s) => (
                       <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Lecturer (Optional)</label>
+                  <label className="form-label">{t('acad.lecturerOpt')}</label>
                   <input className="form-input" value={subLecturer} onChange={(e) => setSubLecturer(e.target.value)} />
                 </div>
               </div>
-              <button type="submit" className="btn btn-primary"><Plus size={16} /> Add Subject</button>
+              <button type="submit" className="btn btn-primary"><Plus size={16} /> {t('acad.addSubject')}</button>
             </form>
           </div>
 
           <div className="card">
-            <h2 className="card-title">Your Subjects</h2>
+            <h2 className="card-title">{t('acad.yourSubjects')}</h2>
             {subjects.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)' }}>No subjects added yet.</p>
+              <p style={{ color: 'var(--text-muted)' }}>{t('acad.noSubjects')}</p>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Subject</th>
-                      <th>Semester</th>
-                      <th>Credits</th>
+                      <th>{t('common.subject')}</th>
+                      <th>{t('common.semester')}</th>
+                      <th>{t('acad.credits')}</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -209,7 +210,7 @@ export function AcademicsPage() {
                               await apiFetch(`/api/academic/subjects/${s.id}`, { method: 'DELETE' });
                               loadAll();
                             }}
-                            aria-label="Delete subject"
+                            aria-label={t('acad.deleteSubject')}
                           >
                             <Trash2 size={14} />
                           </button>
@@ -227,10 +228,10 @@ export function AcademicsPage() {
       {tab === 'records' && (
         <div className="grid grid-2">
           <div className="card">
-            <h2 className="card-title">Record Assessment Marks</h2>
+            <h2 className="card-title">{t('acad.recordMarks')}</h2>
             <form onSubmit={addRecord}>
               <div className="form-group">
-                <label className="form-label">Subject</label>
+                <label className="form-label">{t('common.subject')}</label>
                 <select className="form-select" value={recSubjectId} onChange={(e) => setRecSubjectId(e.target.value)} required>
                   {subjects.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
@@ -239,53 +240,51 @@ export function AcademicsPage() {
               </div>
               <div className="grid grid-2">
                 <div className="form-group">
-                  <label className="form-label">Assessment Name</label>
+                  <label className="form-label">{t('acad.assessmentName')}</label>
                   <input className="form-input" value={recName} onChange={(e) => setRecName(e.target.value)} required placeholder="e.g. Midterm Exam" />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Type</label>
+                  <label className="form-label">{t('common.type')}</label>
                   <select className="form-select" value={recType} onChange={(e) => setRecType(e.target.value)}>
-                    <option>Assignment</option>
-                    <option>Quiz</option>
-                    <option>Test</option>
-                    <option>Project</option>
-                    <option>Final Exam</option>
+                    {['Assignment', 'Quiz', 'Test', 'Project', 'Final Exam'].map((ty) => (
+                      <option key={ty} value={ty}>{t(`type.${ty}`)}</option>
+                    ))}
                   </select>
                 </div>
               </div>
               <div className="grid grid-3">
                 <div className="form-group">
-                  <label className="form-label">Marks Obtained</label>
+                  <label className="form-label">{t('acad.marksObtained')}</label>
                   <input type="number" step="0.1" className="form-input" value={recMarks} onChange={(e) => setRecMarks(e.target.value)} required />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Max Marks</label>
+                  <label className="form-label">{t('acad.maxMarks')}</label>
                   <input type="number" step="0.1" className="form-input" value={recMax} onChange={(e) => setRecMax(e.target.value)} required />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Grade (Optional)</label>
+                  <label className="form-label">{t('acad.gradeOpt')}</label>
                   <input className="form-input" value={recGrade} onChange={(e) => setRecGrade(e.target.value)} placeholder="e.g. A-" />
                 </div>
               </div>
               <button type="submit" className="btn btn-primary" disabled={subjects.length === 0}>
-                <Plus size={16} /> Save Record
+                <Plus size={16} /> {t('acad.saveRecord')}
               </button>
             </form>
           </div>
 
           <div className="card">
-            <h2 className="card-title">Academic Records</h2>
+            <h2 className="card-title">{t('acad.recordsTitle')}</h2>
             {records.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)' }}>No assessment records yet.</p>
+              <p style={{ color: 'var(--text-muted)' }}>{t('acad.noRecords')}</p>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Assessment</th>
-                      <th>Subject</th>
-                      <th>Score</th>
-                      <th>Grade</th>
+                      <th>{t('acad.assessment')}</th>
+                      <th>{t('common.subject')}</th>
+                      <th>{t('acad.score')}</th>
+                      <th>{t('acad.grade')}</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -294,7 +293,7 @@ export function AcademicsPage() {
                       <tr key={r.id}>
                         <td>
                           <div style={{ fontWeight: 600 }}>{r.assessment_name}</div>
-                          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.assessment_type}</div>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t(`type.${r.assessment_type}`)}</div>
                         </td>
                         <td>{r.subject_name}</td>
                         <td>{r.marks_obtained}/{r.max_marks} ({r.percentage}%)</td>
@@ -323,28 +322,28 @@ export function AcademicsPage() {
       {tab === 'semesters' && (
         <div className="grid grid-2">
           <div className="card">
-            <h2 className="card-title">Add Semester</h2>
+            <h2 className="card-title">{t('acad.addSemester')}</h2>
             <form onSubmit={addSemester}>
               <div className="form-group">
-                <label className="form-label">Semester Name</label>
+                <label className="form-label">{t('acad.semesterName')}</label>
                 <input className="form-input" value={semName} onChange={(e) => setSemName(e.target.value)} required placeholder="e.g. Semester 2" />
               </div>
               <div className="form-group">
-                <label className="form-label">Academic Year</label>
+                <label className="form-label">{t('acad.academicYear')}</label>
                 <input className="form-input" value={semYear} onChange={(e) => setSemYear(e.target.value)} placeholder="e.g. 2026/2027" />
               </div>
-              <button type="submit" className="btn btn-primary"><Plus size={16} /> Add Semester</button>
+              <button type="submit" className="btn btn-primary"><Plus size={16} /> {t('acad.addSemester')}</button>
             </form>
           </div>
 
           <div className="card">
-            <h2 className="card-title">Semesters</h2>
+            <h2 className="card-title">{t('acad.semestersTitle')}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {semesters.map((s) => (
-                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem', background: 'var(--beige)', borderRadius: 8 }}>
+                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem', background: 'var(--bg-subtle)', borderRadius: 8 }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{s.name}</div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{s.academic_year || 'No year set'}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{s.academic_year || t('common.noYearSet')}</div>
                   </div>
                   <button
                     className="btn btn-outline btn-sm"

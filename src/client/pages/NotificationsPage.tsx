@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Trash2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Notification {
   id: string;
@@ -11,6 +12,7 @@ interface Notification {
 }
 
 export function NotificationsPage() {
+  const { t } = useLanguage();
   const [items, setItems] = useState<Notification[]>([]);
 
   const load = async () => {
@@ -23,11 +25,11 @@ export function NotificationsPage() {
   }, []);
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Notification Centre</h1>
-          <p className="page-subtitle">Assignment deadline reminders and budget updates.</p>
+          <h1 className="page-title">{t('notif.title')}</h1>
+          <p className="page-subtitle">{t('notif.subtitle')}</p>
         </div>
         <button
           className="btn btn-secondary btn-sm"
@@ -36,13 +38,13 @@ export function NotificationsPage() {
             load();
           }}
         >
-          <Check size={15} /> Mark All Read
+          <Check size={15} /> {t('notif.markAllRead')}
         </button>
       </div>
 
       <div className="card">
         {items.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)' }}>No notifications yet.</p>
+          <p style={{ color: 'var(--text-muted)' }}>{t('notif.noNotifs')}</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
             {items.map((n) => (
@@ -54,12 +56,12 @@ export function NotificationsPage() {
                   alignItems: 'center',
                   padding: '0.75rem',
                   borderRadius: 10,
-                  backgroundColor: n.is_read ? 'var(--white)' : 'var(--sky-light)',
+                  backgroundColor: n.is_read ? 'var(--bg-surface)' : 'var(--sky-light)',
                   border: '1px solid var(--border)',
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, color: 'var(--navy)' }}>{n.title}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--text-heading)' }}>{n.title}</div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{n.message}</div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>

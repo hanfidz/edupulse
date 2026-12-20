@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, CheckCircle2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Assignment {
   id: string;
@@ -20,12 +21,12 @@ interface Subject {
 }
 
 export function AssignmentsPage() {
+  const { t } = useLanguage();
   const [items, setItems] = useState<Assignment[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [filter, setFilter] = useState<'all' | 'upcoming' | 'urgent' | 'overdue' | 'completed'>('all');
   const [search, setSearch] = useState('');
 
-  // Form
   const [title, setTitle] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [type, setType] = useState('Assignment');
@@ -84,72 +85,66 @@ export function AssignmentsPage() {
   });
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Assignments &amp; Deadlines</h1>
-          <p className="page-subtitle">Track coursework, projects, quizzes, and upcoming deadlines.</p>
+          <h1 className="page-title">{t('assign.title')}</h1>
+          <p className="page-subtitle">{t('assign.subtitle')}</p>
         </div>
       </div>
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="card">
-          <h2 className="card-title">Add Assignment</h2>
+          <h2 className="card-title">{t('assign.addTitle')}</h2>
           <form onSubmit={handleAdd}>
             <div className="form-group">
-              <label className="form-label">Title</label>
+              <label className="form-label">{t('assign.titleLabel')}</label>
               <input className="form-input" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="e.g. Lab Report 3" />
             </div>
             <div className="grid grid-2">
               <div className="form-group">
-                <label className="form-label">Subject</label>
+                <label className="form-label">{t('common.subject')}</label>
                 <select className="form-select" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-                  <option value="">General</option>
+                  <option value="">{t('common.general')}</option>
                   {subjects.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Type</label>
+                <label className="form-label">{t('common.type')}</label>
                 <select className="form-select" value={type} onChange={(e) => setType(e.target.value)}>
-                  <option>Assignment</option>
-                  <option>Coursework</option>
-                  <option>Project</option>
-                  <option>Quiz</option>
-                  <option>Test</option>
-                  <option>Presentation</option>
-                  <option>Report</option>
-                  <option>Other</option>
+                  {['Assignment', 'Coursework', 'Project', 'Quiz', 'Test', 'Presentation', 'Report', 'Other'].map((ty) => (
+                    <option key={ty} value={ty}>{t(`type.${ty}`)}</option>
+                  ))}
                 </select>
               </div>
             </div>
             <div className="grid grid-2">
               <div className="form-group">
-                <label className="form-label">Due Date</label>
+                <label className="form-label">{t('assign.dueDate')}</label>
                 <input type="date" className="form-input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
               </div>
               <div className="form-group">
-                <label className="form-label">Priority</label>
+                <label className="form-label">{t('assign.priority')}</label>
                 <select className="form-select" value={priority} onChange={(e) => setPriority(e.target.value)}>
-                  <option>Low</option>
-                  <option>Medium</option>
-                  <option>High</option>
-                  <option>Urgent</option>
+                  {['Low', 'Medium', 'High', 'Urgent'].map((p) => (
+                    <option key={p} value={p}>{t(`priority.${p}`)}</option>
+                  ))}
                 </select>
               </div>
             </div>
             <div className="form-group">
-              <label className="form-label">Description (Optional)</label>
+              <label className="form-label">{t('assign.descOpt')}</label>
               <textarea className="form-textarea" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
             </div>
-            <button type="submit" className="btn btn-primary"><Plus size={16} /> Add Assignment</button>
+            <button type="submit" className="btn btn-primary"><Plus size={16} /> {t('assign.addTitle')}</button>
           </form>
         </div>
 
         <div className="card">
           <div className="card-title">
-            <span>Assignment List ({filtered.length})</span>
+            <span>{t('assign.listTitle')} ({filtered.length})</span>
           </div>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
             {(['all', 'upcoming', 'urgent', 'overdue', 'completed'] as const).map((f) => (
@@ -157,22 +152,21 @@ export function AssignmentsPage() {
                 key={f}
                 className={`btn btn-sm ${filter === f ? 'btn-primary' : 'btn-outline'}`}
                 onClick={() => setFilter(f)}
-                style={{ textTransform: 'capitalize' }}
               >
-                {f}
+                {t(`assign.filter.${f}`)}
               </button>
             ))}
           </div>
           <input
             className="form-input"
-            placeholder="Search assignments..."
+            placeholder={t('assign.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ marginBottom: '0.9rem' }}
           />
 
           {filtered.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)' }}>No assignments match this filter.</p>
+            <p style={{ color: 'var(--text-muted)' }}>{t('assign.noMatch')}</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               {filtered.map((a) => {
@@ -198,14 +192,14 @@ export function AssignmentsPage() {
                         {a.title}
                       </div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        {a.subject_name || 'General'} &middot; {a.assignment_type} &middot; Due {a.due_date}
+                        {a.subject_name || t('common.general')} &middot; {t(`type.${a.assignment_type}`)} &middot; {t('dash.duePrefix')} {a.due_date}
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                       <span className={`badge ${a.priority === 'Urgent' || isOverdue ? 'badge-danger' : a.priority === 'High' ? 'badge-warning' : 'badge-sky'}`}>
-                        {isOverdue ? 'Overdue' : a.priority}
+                        {isOverdue ? t('status.Overdue') : t(`priority.${a.priority}`)}
                       </span>
-                      <button className="btn btn-outline btn-sm" onClick={() => toggleComplete(a)} title="Toggle complete">
+                      <button className="btn btn-outline btn-sm" onClick={() => toggleComplete(a)} title={t('assign.toggleComplete')}>
                         <CheckCircle2 size={15} color={a.status === 'Completed' ? 'var(--success)' : 'currentColor'} />
                       </button>
                       <button

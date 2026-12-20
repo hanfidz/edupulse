@@ -3,9 +3,31 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage, Lang } from '../context/LanguageContext';
+import { EduPulseLogo } from '../components/ui';
+
+function AuthLangSwitch() {
+  const { lang, setLang, t } = useLanguage();
+  return (
+    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
+      <select
+        className="form-select"
+        value={lang}
+        onChange={(e) => setLang(e.target.value as Lang)}
+        aria-label={t('common.selectLang')}
+        style={{ width: 'auto', padding: '0.28rem 0.55rem', fontSize: '0.78rem' }}
+      >
+        <option value="en">EN</option>
+        <option value="ms">BM</option>
+        <option value="ar">AR</option>
+      </select>
+    </div>
+  );
+}
 
 export function LoginPage() {
   const { refreshUser } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,13 +57,14 @@ export function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+        <AuthLangSwitch />
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div className="sidebar-logo" style={{ margin: '0 auto 0.75rem', width: 48, height: 48, fontSize: '1.25rem' }}>
-            EP
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
+            <EduPulseLogo size={48} />
           </div>
-          <h1 style={{ color: 'var(--navy)', fontSize: '1.5rem', fontWeight: 700 }}>Welcome to EduPulse</h1>
+          <h1 style={{ color: 'var(--text-heading)', fontSize: '1.5rem', fontWeight: 700 }}>{t('auth.welcomeTitle')}</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-            Study Smart. Stay Organized. Spend Wisely.
+            {t('brand.secondary')}
           </p>
         </div>
 
@@ -49,7 +72,7 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Email Address</label>
+            <label className="form-label">{t('common.email')}</label>
             <input
               type="email"
               className="form-input"
@@ -61,7 +84,7 @@ export function LoginPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label">{t('common.password')}</label>
             <div style={{ position: 'relative' }}>
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -69,7 +92,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                placeholder="Enter your password"
+                placeholder={t('auth.enterPassword')}
               />
               <button
                 type="button"
@@ -84,7 +107,7 @@ export function LoginPage() {
                   cursor: 'pointer',
                   color: 'var(--text-muted)',
                 }}
-                aria-label="Toggle password visibility"
+                aria-label={t('auth.togglePassword')}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -94,27 +117,27 @@ export function LoginPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', fontSize: '0.85rem' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
               <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
-              Remember me
+              {t('auth.rememberMe')}
             </label>
-            <Link to="/recovery" style={{ color: 'var(--teal)', fontWeight: 500 }}>
-              Forgot password?
+            <Link to="/recovery" style={{ color: 'var(--text-link)', fontWeight: 500 }}>
+              {t('auth.forgotPassword')}
             </Link>
           </div>
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? t('auth.signingIn') : t('auth.signIn')}
           </button>
         </form>
 
         <div style={{ marginTop: '1.25rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          Don&apos;t have an account?{' '}
-          <Link to="/register" style={{ color: 'var(--teal)', fontWeight: 600 }}>
-            Register
+          {t('auth.noAccount')}{' '}
+          <Link to="/register" style={{ color: 'var(--text-link)', fontWeight: 600 }}>
+            {t('nav.register')}
           </Link>
         </div>
         <div style={{ marginTop: '0.5rem', textAlign: 'center', fontSize: '0.8rem' }}>
           <Link to="/admin/login" style={{ color: 'var(--text-muted)' }}>
-            Administrator Portal
+            {t('brand.adminPortal')}
           </Link>
         </div>
       </div>
@@ -124,6 +147,7 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { refreshUser } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -158,41 +182,42 @@ export function RegisterPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1 style={{ color: 'var(--navy)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.25rem' }}>
-          Create Student Account
+        <AuthLangSwitch />
+        <h1 style={{ color: 'var(--text-heading)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.25rem' }}>
+          {t('auth.registerTitle')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
-          Your Academic Life, Organized.
+          {t('brand.tagline')}
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Full Name</label>
+            <label className="form-label">{t('common.fullName')}</label>
             <input className="form-input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Email Address</label>
+            <label className="form-label">{t('common.email')}</label>
             <input type="email" className="form-input" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Password (min 8 characters)</label>
+            <label className="form-label">{t('auth.passwordMin8')}</label>
             <input type="password" className="form-input" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
           </div>
           <div className="form-group">
-            <label className="form-label">Confirm Password</label>
+            <label className="form-label">{t('auth.confirmPassword')}</label>
             <input type="password" className="form-input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Creating account...' : 'Create Account'}
+            {loading ? t('auth.creatingAccount') : t('auth.createAccount')}
           </button>
         </form>
 
         <div style={{ marginTop: '1.25rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          Already registered?{' '}
-          <Link to="/login" style={{ color: 'var(--teal)', fontWeight: 600 }}>
-            Sign In
+          {t('auth.alreadyRegistered')}{' '}
+          <Link to="/login" style={{ color: 'var(--text-link)', fontWeight: 600 }}>
+            {t('auth.signIn')}
           </Link>
         </div>
       </div>
@@ -202,6 +227,7 @@ export function RegisterPage() {
 
 export function AdminLoginPage() {
   const { refreshUser } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -229,33 +255,34 @@ export function AdminLoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem', color: 'var(--navy)' }}>
+        <AuthLangSwitch />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem', color: 'var(--text-heading)' }}>
           <ShieldCheck size={24} />
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 700 }}>Administrator Login</h1>
+          <h1 style={{ fontSize: '1.35rem', fontWeight: 700 }}>{t('auth.adminLoginTitle')}</h1>
         </div>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-          Restricted to authorized EduPulse system administrators.
+          {t('auth.adminLoginDesc')}
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Admin Email</label>
+            <label className="form-label">{t('auth.adminEmail')}</label>
             <input type="email" className="form-input" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label">{t('common.password')}</label>
             <input type="password" className="form-input" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
           <button type="submit" className="btn btn-navy" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Verifying...' : 'Sign In as Admin'}
+            {loading ? t('auth.verifying') : t('auth.signInAdmin')}
           </button>
         </form>
 
         <div style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.85rem' }}>
-          <Link to="/login" style={{ color: 'var(--teal)' }}>
-            Back to Student Login
+          <Link to="/login" style={{ color: 'var(--text-link)' }}>
+            {t('auth.backStudentLogin')}
           </Link>
         </div>
       </div>
@@ -264,6 +291,7 @@ export function AdminLoginPage() {
 }
 
 export function RecoveryResetPage() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -280,7 +308,7 @@ export function RecoveryResetPage() {
         method: 'POST',
         body: JSON.stringify({ email, recovery_code: code, new_password: newPassword }),
       });
-      setMessage('Password reset successful! Redirecting to login...');
+      setMessage(t('auth.resetSuccess'));
       setTimeout(() => navigate('/login'), 1500);
     } catch (err) {
       setError((err as Error).message);
@@ -290,11 +318,12 @@ export function RecoveryResetPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1 style={{ color: 'var(--navy)', fontSize: '1.35rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-          Reset Password with Recovery Code
+        <AuthLangSwitch />
+        <h1 style={{ color: 'var(--text-heading)', fontSize: '1.35rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+          {t('auth.resetTitle')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-          Enter your email and the recovery code you generated in Profile &amp; Settings.
+          {t('auth.resetDesc')}
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
@@ -302,25 +331,25 @@ export function RecoveryResetPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label">{t('common.email')}</label>
             <input type="email" className="form-input" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Recovery Code</label>
+            <label className="form-label">{t('auth.recoveryCode')}</label>
             <input className="form-input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="XXXXX-XXXXX" required />
           </div>
           <div className="form-group">
-            <label className="form-label">New Password (min 8 chars)</label>
+            <label className="form-label">{t('auth.newPassword')}</label>
             <input type="password" className="form-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-            Reset Password
+            {t('auth.resetPassword')}
           </button>
         </form>
 
         <div style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.85rem' }}>
-          <Link to="/login" style={{ color: 'var(--teal)' }}>
-            Back to Login
+          <Link to="/login" style={{ color: 'var(--text-link)' }}>
+            {t('auth.backLogin')}
           </Link>
         </div>
       </div>
@@ -330,6 +359,7 @@ export function RecoveryResetPage() {
 
 export function OnboardingPage() {
   const { user, refreshUser } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [institution, setInstitution] = useState('');
@@ -366,41 +396,42 @@ export function OnboardingPage() {
   return (
     <div className="auth-page">
       <div className="auth-card" style={{ maxWidth: 520 }}>
-        <h1 style={{ color: 'var(--navy)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.25rem' }}>
-          Set Up Your EduPulse Profile
+        <AuthLangSwitch />
+        <h1 style={{ color: 'var(--text-heading)', fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.25rem' }}>
+          {t('auth.onboardingTitle')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
-          Personalize your academic and financial workspace.
+          {t('auth.onboardingDesc')}
         </p>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Full Name</label>
+            <label className="form-label">{t('common.fullName')}</label>
             <input className="form-input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
           </div>
           <div className="grid grid-2">
             <div className="form-group">
-              <label className="form-label">Institution (Optional)</label>
+              <label className="form-label">{t('auth.institutionOpt')}</label>
               <input className="form-input" value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="e.g. Universiti Malaya" />
             </div>
             <div className="form-group">
-              <label className="form-label">Programme / Course (Optional)</label>
+              <label className="form-label">{t('auth.programmeOpt')}</label>
               <input className="form-input" value={programme} onChange={(e) => setProgramme(e.target.value)} placeholder="e.g. Computer Science" />
             </div>
           </div>
           <div className="grid grid-2">
             <div className="form-group">
-              <label className="form-label">Current Semester</label>
+              <label className="form-label">{t('auth.currentSemester')}</label>
               <input className="form-input" value={currentSemester} onChange={(e) => setCurrentSemester(e.target.value)} required />
             </div>
             <div className="form-group">
-              <label className="form-label">Academic Year (Optional)</label>
+              <label className="form-label">{t('auth.academicYearOpt')}</label>
               <input className="form-input" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-2">
             <div className="form-group">
-              <label className="form-label">Preferred Currency</label>
+              <label className="form-label">{t('auth.preferredCurrency')}</label>
               <select className="form-select" value={currency} onChange={(e) => setCurrency(e.target.value)}>
                 <option value="MYR">MYR (Malaysian Ringgit)</option>
                 <option value="SGD">SGD (Singapore Dollar)</option>
@@ -408,7 +439,7 @@ export function OnboardingPage() {
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Time Zone</label>
+              <label className="form-label">{t('common.timezone')}</label>
               <select className="form-select" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
                 <option value="Asia/Kuala_Lumpur">Asia/Kuala_Lumpur</option>
                 <option value="Asia/Singapore">Asia/Singapore</option>
@@ -417,7 +448,7 @@ export function OnboardingPage() {
             </div>
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} disabled={loading}>
-            {loading ? 'Saving...' : 'Complete Setup'}
+            {loading ? t('common.saving') : t('auth.completeSetup')}
           </button>
         </form>
       </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { apiFetch, formatMoney, toSen } from '../lib/api';
 
 interface SavingsGoal {
@@ -14,6 +15,7 @@ interface SavingsGoal {
 
 export function SavingsPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const currency = user?.currency || 'MYR';
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
   const [name, setName] = useState('');
@@ -49,7 +51,7 @@ export function SavingsPage() {
   };
 
   const contribute = async (id: string) => {
-    const val = window.prompt(`Enter contribution amount (${currency}):`);
+    const val = window.prompt(`${t('sav.contributePrompt')} (${currency}):`);
     if (!val) return;
     const sen = toSen(val);
     if (sen <= 0) return;
@@ -61,42 +63,42 @@ export function SavingsPage() {
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Savings Goals</h1>
-          <p className="page-subtitle">Reserved savings are excluded from your daily safe-to-spend funds.</p>
+          <h1 className="page-title">{t('sav.title')}</h1>
+          <p className="page-subtitle">{t('sav.subtitle')}</p>
         </div>
       </div>
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="card">
-          <h2 className="card-title">Create Savings Goal</h2>
+          <h2 className="card-title">{t('sav.createTitle')}</h2>
           <form onSubmit={handleAdd}>
             <div className="form-group">
-              <label className="form-label">Goal Name</label>
+              <label className="form-label">{t('sav.goalName')}</label>
               <input className="form-input" value={name} onChange={(e) => setName(e.target.value)} required placeholder="e.g. Emergency Savings" />
             </div>
             <div className="grid grid-2">
               <div className="form-group">
-                <label className="form-label">Target Amount ({currency})</label>
+                <label className="form-label">{t('sav.targetAmount')} ({currency})</label>
                 <input type="number" step="0.01" min="1" className="form-input" value={target} onChange={(e) => setTarget(e.target.value)} required />
               </div>
               <div className="form-group">
-                <label className="form-label">Initial Savings ({currency})</label>
+                <label className="form-label">{t('sav.initialSavings')} ({currency})</label>
                 <input type="number" step="0.01" min="0" className="form-input" value={initial} onChange={(e) => setInitial(e.target.value)} />
               </div>
             </div>
             <div className="form-group">
-              <label className="form-label">Target Date (Optional)</label>
+              <label className="form-label">{t('sav.targetDateOpt')}</label>
               <input type="date" className="form-input" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
             </div>
-            <button type="submit" className="btn btn-primary"><Plus size={16} /> Create Goal</button>
+            <button type="submit" className="btn btn-primary"><Plus size={16} /> {t('sav.createBtn')}</button>
           </form>
         </div>
 
         <div className="card">
-          <h2 className="card-title">Your Goals</h2>
+          <h2 className="card-title">{t('sav.yourGoals')}</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
             {goals.map((g) => {
               const pct = Math.min(100, Math.round((g.current_amount_sen / g.target_amount_sen) * 100));
@@ -104,9 +106,9 @@ export function SavingsPage() {
               return (
                 <div key={g.id} style={{ padding: '0.85rem', borderRadius: 10, border: '1px solid var(--border)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--navy)' }}>{g.name}</div>
+                    <div style={{ fontWeight: 700, color: 'var(--text-heading)' }}>{g.name}</div>
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
-                      <button className="btn btn-secondary btn-sm" onClick={() => contribute(g.id)}>+ Contribute</button>
+                      <button className="btn btn-secondary btn-sm" onClick={() => contribute(g.id)}>{t('sav.contributeBtn')}</button>
                       <button
                         className="btn btn-outline btn-sm"
                         onClick={async () => {
@@ -123,12 +125,12 @@ export function SavingsPage() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                     <span>{formatMoney(g.current_amount_sen, currency)} / {formatMoney(g.target_amount_sen, currency)} ({pct}%)</span>
-                    <span>Remaining: {formatMoney(remaining, currency)}</span>
+                    <span>{t('sav.remaining')}: {formatMoney(remaining, currency)}</span>
                   </div>
                 </div>
               );
             })}
-            {goals.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No savings goals yet.</p>}
+            {goals.length === 0 && <p style={{ color: 'var(--text-muted)' }}>{t('sav.noGoals')}</p>}
           </div>
         </div>
       </div>

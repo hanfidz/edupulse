@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface AdminStats {
   total_users: number;
@@ -28,6 +29,7 @@ interface ActivityLog {
 }
 
 export function AdminDashboardPage() {
+  const { t } = useLanguage();
   const [stats, setStats] = useState<AdminStats | null>(null);
 
   useEffect(() => {
@@ -35,31 +37,31 @@ export function AdminDashboardPage() {
   }, []);
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Administrator Dashboard</h1>
-          <p className="page-subtitle">Platform-wide account statistics and system health.</p>
+          <h1 className="page-title">{t('admin.dashTitle')}</h1>
+          <p className="page-subtitle">{t('admin.dashSubtitle')}</p>
         </div>
       </div>
 
       {stats && (
         <div className="grid grid-4">
           <div className="card">
-            <div className="stat-label">Total System Users</div>
+            <div className="stat-label">{t('admin.totalUsers')}</div>
             <div className="stat-value">{stats.total_users}</div>
           </div>
           <div className="card">
-            <div className="stat-label">Registered Students</div>
+            <div className="stat-label">{t('admin.totalStudents')}</div>
             <div className="stat-value">{stats.total_students}</div>
           </div>
           <div className="card">
-            <div className="stat-label">Active Accounts</div>
+            <div className="stat-label">{t('admin.activeAccounts')}</div>
             <div className="stat-value" style={{ color: 'var(--success)' }}>{stats.active_accounts}</div>
           </div>
           <div className="card">
-            <div className="stat-label">New Registrations (7d)</div>
-            <div className="stat-value" style={{ color: 'var(--teal)' }}>{stats.new_registrations_7d}</div>
+            <div className="stat-label">{t('admin.newReg7d')}</div>
+            <div className="stat-value" style={{ color: 'var(--text-link)' }}>{stats.new_registrations_7d}</div>
           </div>
         </div>
       )}
@@ -68,6 +70,7 @@ export function AdminDashboardPage() {
 }
 
 export function AdminUsersPage() {
+  const { t } = useLanguage();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [search, setSearch] = useState('');
 
@@ -92,18 +95,18 @@ export function AdminUsersPage() {
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">User Management</h1>
-          <p className="page-subtitle">Manage registered accounts without accessing private student records.</p>
+          <h1 className="page-title">{t('admin.usersTitle')}</h1>
+          <p className="page-subtitle">{t('admin.usersSubtitle')}</p>
         </div>
       </div>
 
       <div className="card">
         <input
           className="form-input"
-          placeholder="Search by name or email..."
+          placeholder={t('admin.searchUsers')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ maxWidth: 340, marginBottom: '1rem' }}
@@ -113,12 +116,12 @@ export function AdminUsersPage() {
           <table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Registered</th>
-                <th>Action</th>
+                <th>{t('common.name')}</th>
+                <th>{t('common.email')}</th>
+                <th>{t('admin.role')}</th>
+                <th>{t('common.status')}</th>
+                <th>{t('admin.registered')}</th>
+                <th>{t('common.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -135,7 +138,7 @@ export function AdminUsersPage() {
                   <td>{u.created_at.slice(0, 10)}</td>
                   <td>
                     <button className="btn btn-outline btn-sm" onClick={() => toggleStatus(u)}>
-                      {u.status === 'active' ? 'Deactivate' : 'Activate'}
+                      {u.status === 'active' ? t('admin.deactivate') : t('admin.activate')}
                     </button>
                   </td>
                 </tr>
@@ -149,6 +152,7 @@ export function AdminUsersPage() {
 }
 
 export function AdminLogsPage() {
+  const { t } = useLanguage();
   const [logs, setLogs] = useState<ActivityLog[]>([]);
 
   useEffect(() => {
@@ -156,11 +160,11 @@ export function AdminLogsPage() {
   }, []);
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Admin Activity Logs</h1>
-          <p className="page-subtitle">Audit trail of privileged administrative actions.</p>
+          <h1 className="page-title">{t('admin.logsTitle')}</h1>
+          <p className="page-subtitle">{t('admin.logsSubtitle')}</p>
         </div>
       </div>
 
@@ -169,10 +173,10 @@ export function AdminLogsPage() {
           <table>
             <thead>
               <tr>
-                <th>Timestamp</th>
-                <th>Admin</th>
-                <th>Action</th>
-                <th>Details</th>
+                <th>{t('admin.timestamp')}</th>
+                <th>{t('admin.adminCol')}</th>
+                <th>{t('common.action')}</th>
+                <th>{t('common.details')}</th>
               </tr>
             </thead>
             <tbody>
@@ -185,7 +189,7 @@ export function AdminLogsPage() {
                 </tr>
               ))}
               {logs.length === 0 && (
-                <tr><td colSpan={4} style={{ color: 'var(--text-muted)' }}>No activity logs recorded yet.</td></tr>
+                <tr><td colSpan={4} style={{ color: 'var(--text-muted)' }}>{t('admin.noLogs')}</td></tr>
               )}
             </tbody>
           </table>
@@ -196,6 +200,7 @@ export function AdminLogsPage() {
 }
 
 export function AdminSettingsPage() {
+  const { t } = useLanguage();
   const [allowReg, setAllowReg] = useState('true');
   const [msg, setMsg] = useState('');
 
@@ -213,27 +218,27 @@ export function AdminSettingsPage() {
       method: 'PUT',
       body: JSON.stringify({ allow_student_registration: allowReg }),
     });
-    setMsg('System settings saved.');
+    setMsg(t('admin.settingsSaved'));
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">System Settings</h1>
-          <p className="page-subtitle">Platform-wide configuration.</p>
+          <h1 className="page-title">{t('admin.settingsTitle')}</h1>
+          <p className="page-subtitle">{t('admin.settingsSubtitle')}</p>
         </div>
       </div>
       {msg && <div className="alert alert-success">{msg}</div>}
       <div className="card" style={{ maxWidth: 480 }}>
         <div className="form-group">
-          <label className="form-label">Allow New Student Registrations</label>
+          <label className="form-label">{t('admin.allowReg')}</label>
           <select className="form-select" value={allowReg} onChange={(e) => setAllowReg(e.target.value)}>
-            <option value="true">Enabled</option>
-            <option value="false">Disabled</option>
+            <option value="true">{t('admin.enabled')}</option>
+            <option value="false">{t('admin.disabled')}</option>
           </select>
         </div>
-        <button className="btn btn-primary" onClick={save}>Save Settings</button>
+        <button className="btn btn-primary" onClick={save}>{t('admin.saveSettings')}</button>
       </div>
     </div>
   );

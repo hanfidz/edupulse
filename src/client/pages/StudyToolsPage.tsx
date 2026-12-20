@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Play, Pause, RotateCcw, Flame, Plus, CheckCircle2, Trash2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface StudySession {
   id: string;
@@ -18,6 +19,7 @@ interface StudyGoal {
 }
 
 export function StudyToolsPage() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<'pomodoro' | 'focus' | 'short_break'>('pomodoro');
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -98,14 +100,14 @@ export function StudyToolsPage() {
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Study Timer &amp; Goals</h1>
-          <p className="page-subtitle">Stay focused with Pomodoro sessions, daily goals, and streak tracking.</p>
+          <h1 className="page-title">{t('study.title')}</h1>
+          <p className="page-subtitle">{t('study.subtitle')}</p>
         </div>
         <div className="badge badge-sky" style={{ padding: '0.45rem 0.9rem', fontSize: '0.88rem', gap: '0.4rem' }}>
-          <Flame size={16} color="var(--warning)" /> {streak} Day Study Streak
+          <Flame size={16} color="var(--warning)" /> {streak} {t('study.streakBadge')}
         </div>
       </div>
 
@@ -113,17 +115,17 @@ export function StudyToolsPage() {
         <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
             <button className={`btn btn-sm ${mode === 'pomodoro' ? 'btn-primary' : 'btn-outline'}`} onClick={() => switchMode('pomodoro')}>
-              Pomodoro (25m)
+              {t('study.pomodoro')}
             </button>
             <button className={`btn btn-sm ${mode === 'focus' ? 'btn-primary' : 'btn-outline'}`} onClick={() => switchMode('focus')}>
-              Deep Focus (50m)
+              {t('study.deepFocus')}
             </button>
             <button className={`btn btn-sm ${mode === 'short_break' ? 'btn-primary' : 'btn-outline'}`} onClick={() => switchMode('short_break')}>
-              Short Break (5m)
+              {t('study.shortBreak')}
             </button>
           </div>
 
-          <div style={{ fontSize: '4rem', fontWeight: 800, color: 'var(--navy)', fontVariantNumeric: 'tabular-nums', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '4rem', fontWeight: 800, color: 'var(--text-heading)', fontVariantNumeric: 'tabular-nums', marginBottom: '1rem' }}>
             {mins}:{secs}
           </div>
 
@@ -132,14 +134,14 @@ export function StudyToolsPage() {
               className="form-input"
               value={subjectName}
               onChange={(e) => setSubjectName(e.target.value)}
-              placeholder="What are you studying?"
+              placeholder={t('study.placeholder')}
               style={{ textAlign: 'center' }}
             />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={() => setRunning(!running)}>
-              {running ? <><Pause size={17} /> Pause</> : <><Play size={17} /> Start</>}
+              {running ? <><Pause size={17} /> {t('study.pause')}</> : <><Play size={17} /> {t('study.start')}</>}
             </button>
             <button
               className="btn btn-outline"
@@ -148,24 +150,24 @@ export function StudyToolsPage() {
                 setSecondsLeft(modeMinutes * 60);
               }}
             >
-              <RotateCcw size={17} /> Reset
+              <RotateCcw size={17} /> {t('study.reset')}
             </button>
             <button className="btn btn-secondary" onClick={logManualSession}>
-              Log Session
+              {t('study.logSession')}
             </button>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div className="card">
-            <h2 className="card-title">Daily Study Goals</h2>
+            <h2 className="card-title">{t('study.dailyGoals')}</h2>
             <form onSubmit={addGoal} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
               <input
                 className="form-input"
                 style={{ flex: 1, minWidth: 160 }}
                 value={goalTitle}
                 onChange={(e) => setGoalTitle(e.target.value)}
-                placeholder="e.g. Finish Chapter 4 notes"
+                placeholder={t('study.goalPlaceholder')}
                 required
               />
               <input
@@ -176,7 +178,7 @@ export function StudyToolsPage() {
                 onChange={(e) => setGoalMins(e.target.value)}
                 min={10}
               />
-              <button type="submit" className="btn btn-primary btn-sm"><Plus size={15} /> Add</button>
+              <button type="submit" className="btn btn-primary btn-sm"><Plus size={15} /> {t('common.add')}</button>
             </form>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -188,13 +190,13 @@ export function StudyToolsPage() {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     padding: '0.6rem 0.75rem',
-                    backgroundColor: 'var(--beige)',
+                    backgroundColor: 'var(--bg-subtle)',
                     borderRadius: 8,
                     opacity: g.is_completed ? 0.65 : 1,
                   }}
                 >
                   <div style={{ textDecoration: g.is_completed ? 'line-through' : 'none', fontWeight: 500 }}>
-                    {g.title} <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>({g.target_minutes}m)</span>
+                    {g.title} <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>({g.target_minutes}{t('common.min')})</span>
                   </div>
                   <div style={{ display: 'flex', gap: '0.35rem' }}>
                     <button
@@ -221,20 +223,20 @@ export function StudyToolsPage() {
                   </div>
                 </div>
               ))}
-              {goals.length === 0 && <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>No study goals yet.</p>}
+              {goals.length === 0 && <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>{t('study.noGoals')}</p>}
             </div>
           </div>
 
           <div className="card">
-            <h2 className="card-title">Recent Study Sessions</h2>
+            <h2 className="card-title">{t('study.recentSessions')}</h2>
             {sessions.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Complete a timer or log a session to start your streak.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>{t('study.noSessions')}</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
                 {sessions.slice(0, 5).map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', padding: '0.4rem 0', borderBottom: '1px solid var(--border)' }}>
-                    <span><strong>{s.subject_name}</strong> ({s.session_type})</span>
-                    <span style={{ color: 'var(--teal)', fontWeight: 600 }}>{s.duration_minutes} min &middot; {s.session_date}</span>
+                    <span><strong>{s.subject_name}</strong> ({t(`study.mode.${s.session_type}`)})</span>
+                    <span style={{ color: 'var(--text-link)', fontWeight: 600 }}>{s.duration_minutes} {t('common.min')} &middot; {s.session_date}</span>
                   </div>
                 ))}
               </div>

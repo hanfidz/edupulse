@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Subject {
   id: string;
@@ -26,6 +27,7 @@ interface AttendanceSummary {
 }
 
 export function AttendancePage() {
+  const { t } = useLanguage();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [summary, setSummary] = useState<AttendanceSummary[]>([]);
@@ -59,13 +61,11 @@ export function AttendancePage() {
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Attendance Tracker</h1>
-          <p className="page-subtitle">
-            Excused absences are excluded from the denominator; Late counts as attended.
-          </p>
+          <h1 className="page-title">{t('att.title')}</h1>
+          <p className="page-subtitle">{t('att.subtitle')}</p>
         </div>
       </div>
 
@@ -78,7 +78,7 @@ export function AttendancePage() {
               <div className="progress-fill" style={{ width: `${s.percentage}%` }} />
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Present: {s.present} &middot; Late: {s.late} &middot; Absent: {s.absent} &middot; Excused: {s.excused}
+              {t('att.Present')}: {s.present} &middot; {t('att.Late')}: {s.late} &middot; {t('att.Absent')}: {s.absent} &middot; {t('att.Excused')}: {s.excused}
             </div>
           </div>
         ))}
@@ -86,47 +86,46 @@ export function AttendancePage() {
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="card">
-          <h2 className="card-title">Record Attendance</h2>
+          <h2 className="card-title">{t('att.recordTitle')}</h2>
           <form onSubmit={handleAdd}>
             <div className="form-group">
-              <label className="form-label">Subject</label>
+              <label className="form-label">{t('common.subject')}</label>
               <select className="form-select" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} required>
                 {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
             <div className="grid grid-2">
               <div className="form-group">
-                <label className="form-label">Date</label>
+                <label className="form-label">{t('common.date')}</label>
                 <input type="date" className="form-input" value={date} onChange={(e) => setDate(e.target.value)} required />
               </div>
               <div className="form-group">
-                <label className="form-label">Status</label>
+                <label className="form-label">{t('common.status')}</label>
                 <select className="form-select" value={status} onChange={(e) => setStatus(e.target.value)}>
-                  <option>Present</option>
-                  <option>Late</option>
-                  <option>Absent</option>
-                  <option>Excused</option>
+                  {['Present', 'Late', 'Absent', 'Excused'].map((st) => (
+                    <option key={st} value={st}>{t(`att.${st}`)}</option>
+                  ))}
                 </select>
               </div>
             </div>
             <button type="submit" className="btn btn-primary" disabled={subjects.length === 0}>
-              <Plus size={16} /> Record Attendance
+              <Plus size={16} /> {t('att.recordTitle')}
             </button>
           </form>
         </div>
 
         <div className="card">
-          <h2 className="card-title">Attendance History</h2>
+          <h2 className="card-title">{t('att.historyTitle')}</h2>
           {records.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)' }}>No attendance records yet.</p>
+            <p style={{ color: 'var(--text-muted)' }}>{t('att.noRecords')}</p>
           ) : (
             <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Subject</th>
-                    <th>Status</th>
+                    <th>{t('common.date')}</th>
+                    <th>{t('common.subject')}</th>
+                    <th>{t('common.status')}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -137,7 +136,7 @@ export function AttendancePage() {
                       <td>{r.subject_name}</td>
                       <td>
                         <span className={`badge ${r.status === 'Present' ? 'badge-success' : r.status === 'Absent' ? 'badge-danger' : 'badge-warning'}`}>
-                          {r.status}
+                          {t(`att.${r.status}`)}
                         </span>
                       </td>
                       <td>

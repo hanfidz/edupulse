@@ -52,7 +52,7 @@ interface TransactionItem {
 export function DashboardPage() {
   const { user } = useAuth();
   const { prefs } = useTheme();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [subjectsCount, setSubjectsCount] = useState(0);
   const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
@@ -70,9 +70,8 @@ export function DashboardPage() {
       apiFetch<{ subjects: unknown[] }>('/api/academic/subjects').then((r) => setSubjectsCount(r.subjects.length)),
       apiFetch<{ assignments: AssignmentItem[] }>('/api/assignments').then((r) => {
         setAssignments(r.assignments);
-        const todayStr = new Date().toISOString().slice(0, 10);
         const soonStr = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
-        const hasUrgent = r.assignments.some((a) => a.status !== 'Completed' && a.due_date <= soonStr && (a.due_date < todayStr || a.due_date <= soonStr));
+        const hasUrgent = r.assignments.some((a) => a.status !== 'Completed' && a.due_date <= soonStr);
         if (hasUrgent && !sessionStorage.getItem('ep_deadline_modal_seen')) {
           setShowDeadlineModal(true);
           sessionStorage.setItem('ep_deadline_modal_seen', '1');
@@ -92,9 +91,9 @@ export function DashboardPage() {
       apiFetch<{ transactions: TransactionItem[] }>('/api/finance/transactions')
         .then((r) => {
           const map: Record<string, number> = {};
-          for (const t of r.transactions) {
-            if (t.transaction_type === 'expense') {
-              map[t.category] = (map[t.category] || 0) + t.amount_sen;
+          for (const tx of r.transactions) {
+            if (tx.transaction_type === 'expense') {
+              map[tx.category] = (map[tx.category] || 0) + tx.amount_sen;
             }
           }
           const sorted = Object.entries(map)
@@ -113,7 +112,8 @@ export function DashboardPage() {
   const completedCount = assignments.filter((a) => a.status === 'Completed').length;
   const assignmentPct = assignments.length > 0 ? Math.round((completedCount / assignments.length) * 100) : 100;
   const currency = user?.currency || 'MYR';
-  const todayFormatted = new Date().toLocaleDateString('en-MY', {
+  const locale = lang === 'ms' ? 'ms-MY' : lang === 'ar' ? 'ar-MY' : 'en-MY';
+  const todayFormatted = new Date().toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -142,48 +142,49 @@ export function DashboardPage() {
         >
           <div className="card assignment-overdue-blink" style={{ maxWidth: 460, width: '100%', padding: '1.5rem' }}>
             <h2 className="card-title" style={{ color: 'var(--danger)' }}>
-              Urgent &amp; Overdue Assignments ({urgentAlerts.length})
+              {t('dash.urgentModalTitle')} ({urgentAlerts.length})
             </h2>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
-              You have assignments that are overdue or due very soon:
+              {t('dash.urgentModalDesc')}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem', maxHeight: 220, overflowY: 'auto' }}>
               {urgentAlerts.map((a) => (
                 <div key={a.id} style={{ padding: '0.6rem 0.75rem', borderRadius: 8, backgroundColor: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{a.title}</span>
                   <span className={`badge ${a.due_date < todayStr ? 'badge-danger' : 'badge-warning'}`}>
-                    {a.due_date < todayStr ? 'Overdue' : `Due ${a.due_date}`}
+                    {a.due_date < todayStr ? t('status.Overdue') : `${t('dash.duePrefix')} ${a.due_date}`}
                   </span>
                 </div>
               ))}
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
               <button className="btn btn-outline btn-sm" onClick={() => setShowDeadlineModal(false)}>
-                Dismiss
+                {t('common.dismiss')}
               </button>
               <Link to="/assignments" className="btn btn-primary btn-sm" onClick={() => setShowDeadlineModal(false)}>
-                View Assignments
+                {t('dash.viewAssignments')}
               </Link>
             </div>
           </div>
         </div>
       )}
+
       <div className="page-header">
         <div>
           <h1 className="page-title">{t('dash.welcome')}, {user?.full_name}</h1>
           <p className="page-subtitle">
-            {todayFormatted} &middot; {user?.current_semester || 'Current Semester'}
+            {todayFormatted} &middot; {user?.current_semester || t('dash.currentSemesterFallback')}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <span className="badge badge-sky" style={{ padding: '0.4rem 0.75rem' }}>
-            <Flame size={14} color="var(--accent-amber)" /> {streak}d Streak
+            <Flame size={14} color="var(--accent-amber)" /> {streak}{t('dash.streakSuffix')}
           </span>
           <Link to="/assignments" className="btn btn-primary btn-sm">
-            <Plus size={16} /> Add Assignment
+            <Plus size={16} /> {t('dash.addAssignment')}
           </Link>
           <Link to="/transactions" className="btn btn-secondary btn-sm">
-            <Plus size={16} /> Add Transaction
+            <Plus size={16} /> {t('dash.addTransaction')}
           </Link>
         </div>
       </div>
@@ -204,7 +205,7 @@ export function DashboardPage() {
                 <BookOpen size={15} color="var(--teal)" /> {t('dash.subjects')}
               </div>
               <div className="stat-value">{subjectsCount}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Attendance</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('dash.attendance')}</div>
             </div>
             <ProgressRing percentage={attendanceAvg} size={58} color="var(--accent-mint)" />
           </div>
@@ -214,8 +215,8 @@ export function DashboardPage() {
               <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <CheckSquare size={15} color="var(--teal)" /> {t('dash.assignments')}
               </div>
-              <div className="stat-value">{upcoming.length} Due</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{completedCount} completed</div>
+              <div className="stat-value">{upcoming.length} {t('dash.due')}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{completedCount} {t('dash.completedLower')}</div>
             </div>
             <ProgressRing percentage={assignmentPct} size={58} color="var(--accent-lavender)" />
           </div>
@@ -228,7 +229,7 @@ export function DashboardPage() {
               {finance ? formatMoney(finance.total_balance_sen, currency) : '—'}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Reserved: {finance ? formatMoney(finance.reserved_savings_sen, currency) : '—'}
+              {t('dash.reserved')}: {finance ? formatMoney(finance.reserved_savings_sen, currency) : '—'}
             </div>
           </div>
 
@@ -250,16 +251,16 @@ export function DashboardPage() {
       <div className="grid grid-2" style={{ marginBottom: '1.5rem' }}>
         <div className="card">
           <div className="card-title">
-            <span>Upcoming Deadlines</span>
-            <Link to="/assignments" style={{ fontSize: '0.82rem', color: 'var(--teal)' }}>
-              View all
+            <span>{t('dash.upcomingDeadlines')}</span>
+            <Link to="/assignments" style={{ fontSize: '0.82rem', color: 'var(--text-link)' }}>
+              {t('common.viewAll')}
             </Link>
           </div>
           {upcoming.length === 0 ? (
             <EmptyState
               icon={CheckSquare}
-              title="All caught up!"
-              description="No upcoming assignments due right now."
+              title={t('dash.allCaughtUp')}
+              description={t('dash.noUpcoming')}
             />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -278,7 +279,7 @@ export function DashboardPage() {
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{a.title}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {a.subject_name || 'General'} &middot; Due {a.due_date}
+                      {a.subject_name || t('common.general')} &middot; {t('dash.duePrefix')} {a.due_date}
                     </div>
                   </div>
                   <span
@@ -290,7 +291,7 @@ export function DashboardPage() {
                         : 'badge-sky'
                     }`}
                   >
-                    {a.priority}
+                    {t(`priority.${a.priority}`)}
                   </span>
                 </div>
               ))}
@@ -300,16 +301,16 @@ export function DashboardPage() {
 
         <div className="card">
           <div className="card-title">
-            <span>Today&apos;s Classes</span>
-            <Link to="/timetable" style={{ fontSize: '0.82rem', color: 'var(--teal)' }}>
-              Full timetable
+            <span>{t('dash.todayClasses')}</span>
+            <Link to="/timetable" style={{ fontSize: '0.82rem', color: 'var(--text-link)' }}>
+              {t('dash.fullTimetable')}
             </Link>
           </div>
           {todayClasses.length === 0 ? (
             <EmptyState
               icon={Calendar}
-              title="No classes today"
-              description="Enjoy your free day or use the Study Timer!"
+              title={t('dash.noClassesToday')}
+              description={t('dash.enjoyFreeDay')}
             />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -328,10 +329,10 @@ export function DashboardPage() {
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{c.subject_name}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {c.location || 'No location'}
+                      {c.location || t('common.noLocation')}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--teal)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-link)' }}>
                     <Clock size={14} />
                     {c.start_time} – {c.end_time}
                   </div>
@@ -342,10 +343,10 @@ export function DashboardPage() {
 
           <div style={{ marginTop: '1.1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border)', display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
             <Link to="/study" className="btn btn-outline btn-sm">
-              <Clock size={15} /> Study Timer
+              <Clock size={15} /> {t('nav.study')}
             </Link>
             <Link to="/notifications" className="btn btn-outline btn-sm">
-              <Bell size={15} /> Notifications
+              <Bell size={15} /> {t('nav.notifications')}
             </Link>
           </div>
         </div>
@@ -354,14 +355,14 @@ export function DashboardPage() {
       {/* Spending by Category Chart */}
       <div className="card">
         <div className="card-title">
-          <span>Spending by Category</span>
-          <Link to="/transactions" style={{ fontSize: '0.82rem', color: 'var(--teal)' }}>
-            Manage transactions
+          <span>{t('dash.spendingByCategory')}</span>
+          <Link to="/transactions" style={{ fontSize: '0.82rem', color: 'var(--text-link)' }}>
+            {t('dash.manageTransactions')}
           </Link>
         </div>
         {categorySpend.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            No expenses recorded yet. Add an expense in Transactions to see your category breakdown.
+            {t('dash.noExpensesYet')}
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -371,7 +372,7 @@ export function DashboardPage() {
               return (
                 <div key={item.category}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', marginBottom: 4 }}>
-                    <span style={{ fontWeight: 600 }}>{item.category}</span>
+                    <span style={{ fontWeight: 600 }}>{t(`cat.${item.category}`)}</span>
                     <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       {formatMoney(item.amount_sen, currency)}
                     </span>

@@ -76,7 +76,7 @@ export function FinancePage() {
       }),
     });
     setQuickAllowance('');
-    setMsg('Allowance added! Your daily safe-to-spend has been updated.');
+    setMsg(t('fin.allowanceAddedMsg'));
     load();
   };
 
@@ -101,7 +101,7 @@ export function FinancePage() {
       method: 'PUT',
       body: JSON.stringify({ upcoming_fixed_expenses_sen: toSen(fixedExpenses || '0') }),
     });
-    setMsg('Fixed bills updated.');
+    setMsg(t('fin.fixedUpdatedMsg'));
     load();
   };
 
@@ -208,20 +208,19 @@ export function FinancePage() {
           <form onSubmit={addAccount} style={{ marginBottom: '1.25rem' }}>
             <div className="grid grid-3">
               <div className="form-group">
-                <label className="form-label">Name</label>
+                <label className="form-label">{t('common.name')}</label>
                 <input className="form-input" value={accName} onChange={(e) => setAccName(e.target.value)} required placeholder="e.g. Maybank" />
               </div>
               <div className="form-group">
-                <label className="form-label">Type</label>
+                <label className="form-label">{t('common.type')}</label>
                 <select className="form-select" value={accType} onChange={(e) => setAccType(e.target.value)}>
-                  <option>Bank account</option>
-                  <option>E-wallet</option>
-                  <option>Cash</option>
-                  <option>Other</option>
+                  {['Bank account', 'E-wallet', 'Cash', 'Other'].map((at) => (
+                    <option key={at} value={at}>{t(`accType.${at}`)}</option>
+                  ))}
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Balance ({currency})</label>
+                <label className="form-label">{t('fin.accountBalance')} ({currency})</label>
                 <input type="number" step="0.01" className="form-input" value={accBalance} onChange={(e) => setAccBalance(e.target.value)} required />
               </div>
             </div>
@@ -233,7 +232,7 @@ export function FinancePage() {
               <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.7rem', background: 'var(--bg-subtle)', borderRadius: 10 }}>
                 <div>
                   <div style={{ fontWeight: 600 }}>{a.name}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{a.account_type}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t(`accType.${a.account_type}`)}</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                   <span style={{ fontWeight: 700 }}>{formatMoney(a.balance_sen, currency)}</span>
@@ -266,7 +265,7 @@ export function FinancePage() {
                 onChange={(e) => setFixedExpenses(e.target.value)}
               />
             </div>
-            <button type="submit" className="btn btn-primary">Save</button>
+            <button type="submit" className="btn btn-primary">{t('common.save')}</button>
           </form>
         </div>
       </div>

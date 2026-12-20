@@ -49,9 +49,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   const studentNav = [
-    { section: 'Overview', items: [{ to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard }] },
+    { section: t('nav.section.overview'), items: [{ to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard }] },
     {
-      section: 'Academics',
+      section: t('nav.section.academics'),
       items: [
         { to: '/academics', label: t('nav.academics'), icon: BookOpen },
         { to: '/assignments', label: t('nav.assignments'), icon: CheckSquare },
@@ -61,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
-      section: 'Finance',
+      section: t('nav.section.finance'),
       items: [
         { to: '/finance', label: t('nav.finance'), icon: Wallet },
         { to: '/transactions', label: t('nav.transactions'), icon: ArrowLeftRight },
@@ -69,7 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
-      section: 'Account',
+      section: t('nav.section.account'),
       items: [
         { to: '/notifications', label: t('nav.notifications'), icon: Bell },
         { to: '/settings', label: t('nav.settings'), icon: Settings },
@@ -79,12 +79,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const adminNav = [
     {
-      section: 'Administration',
+      section: t('nav.section.admin'),
       items: [
-        { to: '/admin', label: 'Admin Dashboard', icon: Shield },
-        { to: '/admin/users', label: 'User Management', icon: Users },
-        { to: '/admin/logs', label: 'Activity Logs', icon: Activity },
-        { to: '/admin/settings', label: 'System Settings', icon: Settings },
+        { to: '/admin', label: t('nav.adminDashboard'), icon: Shield },
+        { to: '/admin/users', label: t('nav.adminUsers'), icon: Users },
+        { to: '/admin/logs', label: t('nav.adminLogs'), icon: Activity },
+        { to: '/admin/settings', label: t('nav.adminSettings'), icon: Settings },
       ],
     },
   ];
@@ -99,7 +99,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <EduPulseLogo size={38} />
           <div className="sidebar-brand">
             <h1>EduPulse</h1>
-            <span>{user?.role === 'admin' ? 'Admin Portal' : 'Student Companion'}</span>
+            <span>{user?.role === 'admin' ? t('brand.adminPortal') : t('brand.studentCompanion')}</span>
           </div>
         </div>
 
@@ -144,12 +144,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <button
               className="mobile-menu-btn"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              aria-label="Toggle navigation"
+              aria-label={t('common.toggleNav')}
             >
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
             <span style={{ fontWeight: 600, color: 'var(--text-heading)' }}>
-              {user?.role === 'admin' ? 'EduPulse Administration' : 'Your Academic Life, Organized.'}
+              {user?.role === 'admin' ? t('brand.adminHeader') : t('brand.tagline')}
             </span>
           </div>
 
@@ -158,7 +158,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               className="form-select"
               value={lang}
               onChange={(e) => setLang(e.target.value as Lang)}
-              aria-label="Select language"
+              aria-label={t('common.selectLang')}
               style={{ width: 'auto', padding: '0.32rem 0.6rem', fontSize: '0.8rem' }}
             >
               <option value="en">EN</option>
@@ -168,8 +168,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <button
               onClick={toggleTheme}
               className="btn btn-outline btn-sm"
-              aria-label="Toggle light or dark theme"
-              title={prefs.theme_mode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              aria-label={t('common.toggleTheme')}
+              title={prefs.theme_mode === 'light' ? t('common.darkMode') : t('common.lightMode')}
               style={{ padding: '0.4rem 0.55rem' }}
             >
               {prefs.theme_mode === 'light' ? <Moon size={16} /> : <Sun size={16} />}

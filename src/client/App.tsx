@@ -2,7 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { Layout } from './components/Layout';
 import {
   AdminLoginPage,
@@ -32,7 +32,8 @@ import {
 
 function ProtectedStudent({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading EduPulse...</div>;
+  const { t } = useLanguage();
+  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{t('common.loading')}</div>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role === 'admin') return <Navigate to="/admin" replace />;
   return <Layout>{children}</Layout>;
@@ -40,7 +41,8 @@ function ProtectedStudent({ children }: { children: React.ReactNode }) {
 
 function ProtectedAdmin({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>;
+  const { t } = useLanguage();
+  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{t('common.loadingShort')}</div>;
   if (!user || user.role !== 'admin') return <Navigate to="/admin/login" replace />;
   return <Layout>{children}</Layout>;
 }
