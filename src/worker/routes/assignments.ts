@@ -6,6 +6,13 @@ import { generateId } from '../lib/crypto';
 const assignments = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 assignments.use('*', requireAuth);
 
+function resolveProgress(status: string, rawProgress?: number): number {
+  if (status === 'Completed') return 100;
+  if (status === 'Not Started') return 0;
+  const p = typeof rawProgress === 'number' && !Number.isNaN(rawProgress) ? Math.round(rawProgress) : 50;
+  return Math.max(0, Math.min(100, p));
+}
+
 assignments.get('/', async (c) => {
   const user = c.get('user');
   const status = c.req.query('status');
@@ -48,6 +55,7 @@ assignments.post('/', async (c) => {
     due_date?: string;
     priority?: string;
     status?: string;
+    progress?: number;
     notes?: string;
   }>();
 
@@ -59,13 +67,14 @@ assignments.post('/', async (c) => {
 
   const id = generateId();
   const status = body.status ?? 'Not Started';
+  const progress = resolveProgress(status, body.progress);
   const completedAt = status === 'Completed' ? new Date().toISOString() : null;
 
   await c.env.DB.prepare(
     `INSERT INTO assignments (
        id, user_id, subject_id, title, description, assignment_type,
-       date_assigned, due_date, priority, status, notes, completed_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       date_assigned, due_date, priority, status, progress, notes, completed_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       id,
@@ -78,6 +87,7 @@ assignments.post('/', async (c) => {
       dueDate,
       body.priority ?? 'Medium',
       status,
+      progress,
       (body.notes ?? '').trim(),
       completedAt
     )
@@ -98,6 +108,7 @@ assignments.put('/:id', async (c) => {
     due_date?: string;
     priority?: string;
     status?: string;
+    progress?: number;
     notes?: string;
   }>();
 
@@ -108,12 +119,13 @@ assignments.put('/:id', async (c) => {
   }
 
   const status = body.status ?? 'Not Started';
+  const progress = resolveProgress(status, body.progress);
   const completedAt = status === 'Completed' ? new Date().toISOString() : null;
 
   const res = await c.env.DB.prepare(
     `UPDATE assignments
      SET subject_id = ?, title = ?, description = ?, assignment_type = ?,
-         date_assigned = ?, due_date = ?, priority = ?, status = ?, notes = ?,
+         date_assigned = ?, due_date = ?, priority = ?, status = ?, progress = ?, notes = ?,
          completed_at = ?, updated_at = datetime('now')
      WHERE id = ? AND user_id = ?`
   )
@@ -126,6 +138,7 @@ assignments.put('/:id', async (c) => {
       dueDate,
       body.priority ?? 'Medium',
       status,
+      progress,
       (body.notes ?? '').trim(),
       completedAt,
       id,
@@ -140,23 +153,24 @@ assignments.put('/:id', async (c) => {
 assignments.patch('/:id/status', async (c) => {
   const user = c.get('user');
   const id = c.req.param('id');
-  const body = await c.req.json<{ status?: string }>();
+  const body = await c.req.json<{ status?: string; progress?: number }>();
   const status = body.status;
 
   if (!status || !['Not Started', 'In Progress', 'Completed'].includes(status)) {
     return c.json({ error: 'Invalid status.' }, 400);
   }
 
+  const progress = resolveProgress(status, body.progress);
   const completedAt = status === 'Completed' ? new Date().toISOString() : null;
   const res = await c.env.DB.prepare(
-    `UPDATE assignments SET status = ?, completed_at = ?, updated_at = datetime('now')
+    `UPDATE assignments SET status = ?, progress = ?, completed_at = ?, updated_at = datetime('now')
      WHERE id = ? AND user_id = ?`
   )
-    .bind(status, completedAt, id, user.id)
+    .bind(status, progress, completedAt, id, user.id)
     .run();
 
   if (res.meta.changes === 0) return c.json({ error: 'Assignment not found.' }, 404);
-  return c.json({ message: 'Status updated' });
+  return c.json({ message: 'Status updated', status, progress });
 });
 
 assignments.delete('/:id', async (c) => {

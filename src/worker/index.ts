@@ -11,6 +11,8 @@ import notifications from './routes/notifications';
 import admin from './routes/admin';
 import study from './routes/study';
 import preferences from './routes/preferences';
+import exams from './routes/exams';
+import locker from './routes/locker';
 import { runAssignmentReminders } from './cron';
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
@@ -30,6 +32,8 @@ app.route('/api/notifications', notifications);
 app.route('/api/admin', admin);
 app.route('/api/study', study);
 app.route('/api/preferences', preferences);
+app.route('/api/exams', exams);
+app.route('/api/locker', locker);
 
 app.onError((err, c) => {
   console.error('Worker error:', err);

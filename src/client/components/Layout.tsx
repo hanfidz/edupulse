@@ -20,6 +20,8 @@ import {
   Timer,
   Sun,
   Moon,
+  GraduationCap,
+  FolderLock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -56,8 +58,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
         { to: '/academics', label: t('nav.academics'), icon: BookOpen },
         { to: '/assignments', label: t('nav.assignments'), icon: CheckSquare },
         { to: '/timetable', label: t('nav.timetable'), icon: Calendar },
+        { to: '/exams', label: 'Examinations', icon: GraduationCap },
         { to: '/attendance', label: t('nav.attendance'), icon: UserCheck },
         { to: '/study', label: t('nav.study'), icon: Timer },
+      ],
+    },
+    {
+      section: 'My Resources',
+      items: [
+        { to: '/locker', label: 'Digital Locker', icon: FolderLock },
       ],
     },
     {

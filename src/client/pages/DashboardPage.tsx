@@ -10,6 +10,7 @@ import {
   Clock,
   TrendingUp,
   Flame,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -49,6 +50,16 @@ interface TransactionItem {
   amount_sen: number;
 }
 
+interface ExamItem {
+  id: string;
+  subject_name: string;
+  course_code: string;
+  exam_date: string;
+  start_time: string;
+  venue: string;
+  seat_number: string;
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
   const { prefs } = useTheme();
@@ -61,6 +72,7 @@ export function DashboardPage() {
   const [attendanceAvg, setAttendanceAvg] = useState<number>(100);
   const [streak, setStreak] = useState(0);
   const [categorySpend, setCategorySpend] = useState<{ category: string; amount_sen: number }[]>([]);
+  const [exams, setExams] = useState<ExamItem[]>([]);
   const [showDeadlineModal, setShowDeadlineModal] = useState(false);
 
   useEffect(() => {
@@ -88,6 +100,7 @@ export function DashboardPage() {
         }
       }),
       apiFetch<{ streak: number }>('/api/study/sessions').then((r) => setStreak(r.streak)).catch(() => {}),
+      apiFetch<{ exams: ExamItem[] }>('/api/exams').then((r) => setExams(r.exams)).catch(() => {}),
       apiFetch<{ transactions: TransactionItem[] }>('/api/finance/transactions')
         .then((r) => {
           const map: Record<string, number> = {};
@@ -350,6 +363,66 @@ export function DashboardPage() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Upcoming Examinations Section */}
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card-title">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+            <GraduationCap size={18} color="var(--teal)" /> Upcoming Examinations
+          </span>
+          <Link to="/exams" style={{ fontSize: '0.82rem', color: 'var(--text-link)' }}>
+            Manage exams
+          </Link>
+        </div>
+        {(() => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const upcomingExams = exams
+            .map((ex) => {
+              const target = new Date(ex.exam_date + 'T00:00:00');
+              const daysLeft = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+              return { ...ex, daysLeft };
+            })
+            .filter((ex) => ex.daysLeft >= 0)
+            .slice(0, 3);
+
+          if (upcomingExams.length === 0) {
+            return (
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                No upcoming examinations scheduled. Add them in Examination Timetable to see live countdowns.
+              </p>
+            );
+          }
+
+          return (
+            <div className="grid grid-3" style={{ gap: '0.75rem' }}>
+              {upcomingExams.map((ex) => (
+                <div
+                  key={ex.id}
+                  style={{
+                    padding: '0.85rem',
+                    borderRadius: 10,
+                    backgroundColor: 'var(--bg-subtle)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{ex.subject_name}</div>
+                    <span className={`badge ${ex.daysLeft <= 3 ? 'badge-danger' : ex.daysLeft <= 7 ? 'badge-warning' : 'badge-success'}`}>
+                      {ex.daysLeft === 0 ? 'Today!' : ex.daysLeft === 1 ? '1d left' : `${ex.daysLeft}d left`}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                    {ex.exam_date} &middot; {ex.start_time}
+                    {ex.venue ? ` · ${ex.venue}` : ''}
+                    {ex.seat_number ? ` · Seat ${ex.seat_number}` : ''}
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Spending by Category Chart */}

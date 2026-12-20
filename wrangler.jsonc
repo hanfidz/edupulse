@@ -17,6 +17,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "LOCKER",
+      "bucket_name": "edupulse-locker"
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *"]
   },

@@ -17,7 +17,9 @@ import { StudyToolsPage } from './pages/StudyToolsPage';
 import { AcademicsPage } from './pages/AcademicsPage';
 import { AssignmentsPage } from './pages/AssignmentsPage';
 import { TimetablePage } from './pages/TimetablePage';
+import { ExamsPage } from './pages/ExamsPage';
 import { AttendancePage } from './pages/AttendancePage';
+import { LockerPage } from './pages/LockerPage';
 import { FinancePage } from './pages/FinancePage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { SavingsPage } from './pages/SavingsPage';
@@ -69,7 +71,9 @@ export function App() {
           <Route path="/academics" element={<ProtectedStudent><AcademicsPage /></ProtectedStudent>} />
           <Route path="/assignments" element={<ProtectedStudent><AssignmentsPage /></ProtectedStudent>} />
           <Route path="/timetable" element={<ProtectedStudent><TimetablePage /></ProtectedStudent>} />
+          <Route path="/exams" element={<ProtectedStudent><ExamsPage /></ProtectedStudent>} />
           <Route path="/attendance" element={<ProtectedStudent><AttendancePage /></ProtectedStudent>} />
+          <Route path="/locker" element={<ProtectedStudent><LockerPage /></ProtectedStudent>} />
           <Route path="/finance" element={<ProtectedStudent><FinancePage /></ProtectedStudent>} />
           <Route path="/transactions" element={<ProtectedStudent><TransactionsPage /></ProtectedStudent>} />
           <Route path="/savings" element={<ProtectedStudent><SavingsPage /></ProtectedStudent>} />
