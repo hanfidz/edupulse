@@ -49,30 +49,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   const studentNav = [
-    { section: 'Overview', items: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }] },
+    { section: 'Overview', items: [{ to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard }] },
     {
       section: 'Academics',
       items: [
-        { to: '/academics', label: 'Academic Tracker', icon: BookOpen },
-        { to: '/assignments', label: 'Assignments', icon: CheckSquare },
-        { to: '/timetable', label: 'Timetable', icon: Calendar },
-        { to: '/attendance', label: 'Attendance', icon: UserCheck },
-        { to: '/study', label: 'Study Timer', icon: Timer },
+        { to: '/academics', label: t('nav.academics'), icon: BookOpen },
+        { to: '/assignments', label: t('nav.assignments'), icon: CheckSquare },
+        { to: '/timetable', label: t('nav.timetable'), icon: Calendar },
+        { to: '/attendance', label: t('nav.attendance'), icon: UserCheck },
+        { to: '/study', label: t('nav.study'), icon: Timer },
       ],
     },
     {
       section: 'Finance',
       items: [
-        { to: '/finance', label: 'Personal Finance', icon: Wallet },
-        { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
-        { to: '/savings', label: 'Savings Goals', icon: PiggyBank },
+        { to: '/finance', label: t('nav.finance'), icon: Wallet },
+        { to: '/transactions', label: t('nav.transactions'), icon: ArrowLeftRight },
+        { to: '/savings', label: t('nav.savings'), icon: PiggyBank },
       ],
     },
     {
       section: 'Account',
       items: [
-        { to: '/notifications', label: 'Notifications', icon: Bell },
-        { to: '/settings', label: 'Profile & Settings', icon: Settings },
+        { to: '/notifications', label: t('nav.notifications'), icon: Bell },
+        { to: '/settings', label: t('nav.settings'), icon: Settings },
       ],
     },
   ];
@@ -133,7 +133,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             <LogOut size={18} />
-            <span>Log Out</span>
+            <span>{t('nav.logout')}</span>
           </button>
         </div>
       </aside>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { apiFetch, formatMoney } from '../lib/api';
 import { ProgressRing, SkeletonCard, EmptyState } from '../components/ui';
 
@@ -51,6 +52,7 @@ interface TransactionItem {
 export function DashboardPage() {
   const { user } = useAuth();
   const { prefs } = useTheme();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [subjectsCount, setSubjectsCount] = useState(0);
   const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
@@ -59,13 +61,23 @@ export function DashboardPage() {
   const [attendanceAvg, setAttendanceAvg] = useState<number>(100);
   const [streak, setStreak] = useState(0);
   const [categorySpend, setCategorySpend] = useState<{ category: string; amount_sen: number }[]>([]);
+  const [showDeadlineModal, setShowDeadlineModal] = useState(false);
 
   useEffect(() => {
     const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
 
     Promise.all([
       apiFetch<{ subjects: unknown[] }>('/api/academic/subjects').then((r) => setSubjectsCount(r.subjects.length)),
-      apiFetch<{ assignments: AssignmentItem[] }>('/api/assignments').then((r) => setAssignments(r.assignments)),
+      apiFetch<{ assignments: AssignmentItem[] }>('/api/assignments').then((r) => {
+        setAssignments(r.assignments);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const soonStr = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+        const hasUrgent = r.assignments.some((a) => a.status !== 'Completed' && a.due_date <= soonStr && (a.due_date < todayStr || a.due_date <= soonStr));
+        if (hasUrgent && !sessionStorage.getItem('ep_deadline_modal_seen')) {
+          setShowDeadlineModal(true);
+          sessionStorage.setItem('ep_deadline_modal_seen', '1');
+        }
+      }),
       apiFetch<{ entries: TimetableItem[] }>('/api/timetable').then((r) =>
         setTodayClasses(r.entries.filter((e) => e.day_of_week === todayName))
       ),
@@ -109,12 +121,56 @@ export function DashboardPage() {
   });
 
   const maxCategorySpend = categorySpend.length > 0 ? categorySpend[0].amount_sen : 1;
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const soonStr = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  const urgentAlerts = assignments.filter((a) => a.status !== 'Completed' && a.due_date <= soonStr);
 
   return (
     <div className="animate-fade-up">
+      {showDeadlineModal && urgentAlerts.length > 0 && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '1rem',
+          }}
+        >
+          <div className="card assignment-overdue-blink" style={{ maxWidth: 460, width: '100%', padding: '1.5rem' }}>
+            <h2 className="card-title" style={{ color: 'var(--danger)' }}>
+              Urgent &amp; Overdue Assignments ({urgentAlerts.length})
+            </h2>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
+              You have assignments that are overdue or due very soon:
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem', maxHeight: 220, overflowY: 'auto' }}>
+              {urgentAlerts.map((a) => (
+                <div key={a.id} style={{ padding: '0.6rem 0.75rem', borderRadius: 8, backgroundColor: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{a.title}</span>
+                  <span className={`badge ${a.due_date < todayStr ? 'badge-danger' : 'badge-warning'}`}>
+                    {a.due_date < todayStr ? 'Overdue' : `Due ${a.due_date}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+              <button className="btn btn-outline btn-sm" onClick={() => setShowDeadlineModal(false)}>
+                Dismiss
+              </button>
+              <Link to="/assignments" className="btn btn-primary btn-sm" onClick={() => setShowDeadlineModal(false)}>
+                View Assignments
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="page-header">
         <div>
-          <h1 className="page-title">Welcome back, {user?.full_name}</h1>
+          <h1 className="page-title">{t('dash.welcome')}, {user?.full_name}</h1>
           <p className="page-subtitle">
             {todayFormatted} &middot; {user?.current_semester || 'Current Semester'}
           </p>
@@ -145,7 +201,7 @@ export function DashboardPage() {
           <div className="card card-interactive" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <BookOpen size={15} color="var(--teal)" /> Subjects
+                <BookOpen size={15} color="var(--teal)" /> {t('dash.subjects')}
               </div>
               <div className="stat-value">{subjectsCount}</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Attendance</div>
@@ -156,7 +212,7 @@ export function DashboardPage() {
           <div className="card card-interactive" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <CheckSquare size={15} color="var(--teal)" /> Assignments
+                <CheckSquare size={15} color="var(--teal)" /> {t('dash.assignments')}
               </div>
               <div className="stat-value">{upcoming.length} Due</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{completedCount} completed</div>
@@ -166,7 +222,7 @@ export function DashboardPage() {
 
           <div className="card card-interactive">
             <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Wallet size={15} color="var(--teal)" /> Total Balance
+              <Wallet size={15} color="var(--teal)" /> {t('dash.balance')}
             </div>
             <div className="stat-value">
               {finance ? formatMoney(finance.total_balance_sen, currency) : '—'}
@@ -177,14 +233,14 @@ export function DashboardPage() {
           </div>
 
           <div className="card card-interactive" style={{ backgroundColor: 'var(--sky-light)', borderColor: 'var(--sky)' }}>
-            <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--navy)' }}>
-              <TrendingUp size={15} color="var(--teal)" /> Daily Safe-to-Spend
+            <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-heading)' }}>
+              <TrendingUp size={15} color="var(--teal)" /> {t('dash.safeToSpend')}
             </div>
             <div className="stat-value">
               {finance ? formatMoney(finance.daily_safe_to_spend_sen, currency) : '—'}
             </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--teal)', fontWeight: 600 }}>
-              Recommended today
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-link)', fontWeight: 600 }}>
+              {t('dash.recommendedToday')}
             </div>
           </div>
         </div>

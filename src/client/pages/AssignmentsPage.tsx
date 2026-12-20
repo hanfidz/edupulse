@@ -177,9 +177,11 @@ export function AssignmentsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               {filtered.map((a) => {
                 const isOverdue = a.status !== 'Completed' && a.due_date < todayStr;
+                const isDueSoon = a.status !== 'Completed' && !isOverdue && a.due_date <= new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
                 return (
                   <div
                     key={a.id}
+                    className={isOverdue ? 'assignment-overdue-blink' : isDueSoon ? 'assignment-urgent-blink' : ''}
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -187,7 +189,7 @@ export function AssignmentsPage() {
                       padding: '0.75rem',
                       borderRadius: 10,
                       border: '1px solid var(--border)',
-                      backgroundColor: isOverdue ? 'var(--danger-bg)' : 'var(--white)',
+                      backgroundColor: isOverdue ? 'var(--danger-bg)' : 'var(--bg-surface)',
                       opacity: a.status === 'Completed' ? 0.7 : 1,
                     }}
                   >
