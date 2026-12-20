@@ -21,8 +21,10 @@
   --bg-page: var(--beige);
   --bg-surface: var(--white);
   --bg-subtle: #F9F6F3;
+  --text-heading: var(--navy);
   --text-main: #1E293B;
   --text-muted: #64748B;
+  --text-link: var(--teal);
   --border: #E2E8F0;
   --input-bg: #FFFFFF;
   --table-stripe: #FAF8F5;
@@ -41,18 +43,20 @@
 }
 
 [data-theme="dark"] {
-  --bg-page: #18222E;
-  --bg-surface: #212E3D;
-  --bg-subtle: #283749;
-  --text-main: #F1F5F9;
+  --bg-page: #141D26;
+  --bg-surface: #1D2936;
+  --bg-subtle: #253445;
+  --text-heading: #F8FAFC;
+  --text-main: #E2E8F0;
   --text-muted: #94A3B8;
+  --text-link: #7CC4D8;
   --border: #334155;
-  --input-bg: #1B2633;
-  --table-stripe: #253445;
-  --table-hover: #2C3D52;
-  --sky-light: #2A3C4F;
-  --shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --input-bg: #16202B;
+  --table-stripe: #212F3E;
+  --table-hover: #2A3B4E;
+  --sky-light: #25374A;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -281,7 +285,7 @@ button, input, select, textarea {
 .page-title {
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--text-heading);
   letter-spacing: -0.02em;
 }
 
@@ -314,7 +318,7 @@ button, input, select, textarea {
 .card-title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--text-heading);
   margin-bottom: 0.85rem;
   display: flex;
   align-items: center;
@@ -343,7 +347,7 @@ button, input, select, textarea {
   font-family: 'Outfit', sans-serif;
   font-size: 1.65rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
 

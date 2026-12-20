@@ -1,6 +1,49 @@
 import React from 'react';
 import { ACCENT_SWATCHES } from '../context/ThemeContext';
 
+export function EduPulseLogo({ size = 38 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 40 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="EduPulse Logo"
+      style={{ flexShrink: 0 }}
+    >
+      <defs>
+        <linearGradient id="epGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#2F4156" />
+          <stop offset="100%" stopColor="#567C8B" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="11" fill="url(#epGrad)" />
+      {/* Open Book / Academic Base */}
+      <path
+        d="M9 14.5C9 13.4 9.9 12.5 11 12.5H17.5C18.9 12.5 20 13.6 20 15V27.5C20 26.7 19.3 26 18.5 26H11C9.9 26 9 25.1 9 24V14.5Z"
+        stroke="#C8D9E6"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M31 14.5C31 13.4 30.1 12.5 29 12.5H22.5C21.1 12.5 20 13.6 20 15V27.5C20 26.7 20.7 26 21.5 26H29C30.1 26 31 25.1 31 24V14.5Z"
+        stroke="#C8D9E6"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {/* Pulse Wave */}
+      <path
+        d="M6.5 20.5H13.5L16 15.5L19.5 25L23 17.5L25.5 20.5H33.5"
+        stroke="#3EB489"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function ProgressRing({
   percentage,
   size = 64,

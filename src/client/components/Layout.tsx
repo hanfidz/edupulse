@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage, Lang } from '../context/LanguageContext';
+import { EduPulseLogo } from './ui';
 import { apiFetch } from '../lib/api';
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -95,7 +96,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <div className="sidebar-logo">EP</div>
+          <EduPulseLogo size={38} />
           <div className="sidebar-brand">
             <h1>EduPulse</h1>
             <span>{user?.role === 'admin' ? 'Admin Portal' : 'Student Companion'}</span>
@@ -147,7 +148,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <span style={{ fontWeight: 600, color: 'var(--navy)' }}>
+            <span style={{ fontWeight: 600, color: 'var(--text-heading)' }}>
               {user?.role === 'admin' ? 'EduPulse Administration' : 'Your Academic Life, Organized.'}
             </span>
           </div>
@@ -197,7 +198,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 )}
               </NavLink>
             )}
-            <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--navy)' }}>
+            <div style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-heading)' }}>
               {user?.full_name}
             </div>
           </div>

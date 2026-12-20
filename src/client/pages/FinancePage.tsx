@@ -136,14 +136,14 @@ export function FinancePage() {
                 justifyContent: 'center',
               }}
             >
-              <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--navy)', fontWeight: 600 }}>
-                <TrendingUp size={17} color="var(--teal)" /> {t('fin.safeDaily')}
+              <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--text-heading)', fontWeight: 600 }}>
+                <TrendingUp size={17} color="var(--text-link)" /> {t('fin.safeDaily')}
               </div>
-              <div style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--navy)', fontFamily: 'Outfit, sans-serif', fontVariantNumeric: 'tabular-nums' }}>
+              <div style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--text-heading)', fontFamily: 'Outfit, sans-serif', fontVariantNumeric: 'tabular-nums' }}>
                 {formatMoney(overview.daily_safe_to_spend_sen, currency)}{' '}
-                <span style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--teal)' }}>/ {t('fin.perDay')}</span>
+                <span style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--text-link)' }}>/ {t('fin.perDay')}</span>
               </div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--navy)', marginTop: '0.35rem' }}>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', marginTop: '0.35rem' }}>
                 {overview.remaining_days} {t('fin.daysLeft')} &middot; {t('fin.spentToday')}:{' '}
                 <strong>{formatMoney(overview.spent_today_sen, currency)}</strong>
               </div>

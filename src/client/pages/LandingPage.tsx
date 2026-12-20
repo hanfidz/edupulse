@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage, Lang } from '../context/LanguageContext';
+import { EduPulseLogo } from '../components/ui';
 
 export function LandingPage() {
   const { user } = useAuth();
@@ -89,7 +90,7 @@ export function LandingPage() {
           }}
         >
           <a href="#home" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <div className="sidebar-logo" style={{ width: 38, height: 38 }}>EP</div>
+            <EduPulseLogo size={38} />
             <div>
               <div style={{ fontWeight: 700, fontSize: '1.15rem', color: 'var(--navy)', lineHeight: 1.1 }}>
                 EduPulse
